@@ -215,6 +215,18 @@ export const CheckoutPage: React.FC = () => {
       setIsAuthModalOpen(true);
       return;
     }
+    if (customerName.trim().length < 2) {
+      notify(lang === 'ar' ? 'يرجى كتابة الاسم بالكامل (حرفان على الأقل)' : 'Please enter your full name', 'error');
+      return;
+    }
+    if (customerPhone.trim().length < 6) {
+      notify(lang === 'ar' ? 'يرجى إدخال رقم هاتف صحيح (6 أرقام على الأقل)' : 'Please enter a valid phone number', 'error');
+      return;
+    }
+    if (street.trim().length < 2) {
+      notify(lang === 'ar' ? 'يرجى كتابة العنوان التفصيلي' : 'Please enter your street address', 'error');
+      return;
+    }
     if (paymentMethod !== 'cod' && !paymentProofUrl) {
       notify(t.checkout.uploadReceipt, 'error');
       return;
@@ -375,6 +387,7 @@ export const CheckoutPage: React.FC = () => {
                 <input
                   type="text"
                   required
+                  minLength={2}
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3.5 py-2.5 text-sm focus:border-[#C98A1A] focus-visible:ring-2 focus-visible:ring-[#C98A1A]/40 focus:outline-none"
@@ -388,6 +401,7 @@ export const CheckoutPage: React.FC = () => {
                 <input
                   type="tel"
                   required
+                  minLength={6}
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3.5 py-2.5 text-sm focus:border-[#C98A1A] focus-visible:ring-2 focus-visible:ring-[#C98A1A]/40 focus:outline-none"
@@ -445,6 +459,7 @@ export const CheckoutPage: React.FC = () => {
                 <input
                   type="text"
                   required
+                  minLength={2}
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
                   className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3.5 py-2.5 text-sm focus:border-[#C98A1A] focus-visible:ring-2 focus-visible:ring-[#C98A1A]/40 focus:outline-none"

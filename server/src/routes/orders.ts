@@ -17,11 +17,11 @@ const router = Router();
 const createOrderSchema = z.object({
   currency: z.enum(['EGP', 'USD']),
   customerName: z.string().trim().min(2).max(120),
-  customerPhone: z.string().trim().min(7).max(30),
+  customerPhone: z.string().trim().min(6).max(30),
   shippingAddress: z.object({
     governorate: z.string().trim().min(1).max(100),
     city: z.string().trim().max(100).optional().default(''),
-    street: z.string().trim().min(3).max(250),
+    street: z.string().trim().min(2).max(250),
     apartment: z.string().trim().max(80).optional().default(''),
     country: z.string().trim().max(80).optional().default('Egypt'),
     notes: z.string().trim().max(400).optional().default(''),
@@ -39,7 +39,7 @@ const createOrderSchema = z.object({
               labelAr: z.string(),
               labelEn: z.string(),
               value: z.string(),
-              fileUrl: z.string().optional(),
+              fileUrl: z.string().nullable().optional(),
             })
           )
           .optional()
@@ -78,7 +78,18 @@ router.post('/', requireAuth, async (req: AuthenticatedRequest, res) => {
 
   const parsed = createOrderSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: 'Invalid order details', details: parsed.error.flatten() });
+    const firstIssue = parsed.error.issues[0];
+    const field = firstIssue?.path.join('.') || 'order';
+    const fieldMessages: Record<string, string> = {
+      customerName: 'Please enter your full name (at least 2 characters).',
+      customerPhone: 'Please enter a valid phone number (at least 6 digits).',
+      'shippingAddress.governorate': 'Please select a governorate.',
+      'shippingAddress.street': 'Please enter your street address (at least 2 characters).',
+    };
+    const errorMsg =
+      fieldMessages[field] ||
+      `Invalid order details (${field}: ${firstIssue?.message || 'invalid value'})`;
+    return res.status(400).json({ error: errorMsg, details: parsed.error.flatten() });
   }
 
   const data = parsed.data;
