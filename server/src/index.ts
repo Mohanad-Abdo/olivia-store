@@ -32,6 +32,10 @@ app.use(
 const allowedOrigins = [
   ...env.clientOrigin.split(',').map((s) => s.trim()),
   process.env.RENDER_EXTERNAL_URL?.trim() || '',
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL.trim()}` : '',
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+    : '',
 ].filter(Boolean);
 
 app.use(
@@ -52,7 +56,27 @@ const apiLimiter = rateLimit({
 });
 app.use('/api', apiLimiter);
 
-app.get('/api/health', (_req, res) => {
+let connectPromise: Promise<typeof mongoose> | null = null;
+
+export async function ensureDbConnected(): Promise<void> {
+  if (mongoose.connection.readyState === 1) return;
+  if (!connectPromise) {
+    connectPromise = mongoose
+      .connect(env.mongoUri, { serverSelectionTimeoutMS: 8000 })
+      .catch((err) => {
+        connectPromise = null;
+        throw err;
+      });
+  }
+  await connectPromise;
+}
+
+app.get('/api/health', async (_req, res) => {
+  try {
+    await ensureDbConnected();
+  } catch {
+    // Health endpoint returns dbReady status below
+  }
   res.json({
     ok: true,
     dbReady: mongoose.connection.readyState === 1,
@@ -60,12 +84,17 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// Fail fast if MongoDB is disconnected instead of hanging for Mongoose buffer timeout
-app.use('/api', (req, res, next) => {
+// Ensure MongoDB connection (handles both serverless cold starts and local/Render servers)
+app.use('/api', async (req, res, next) => {
   if (req.path === '/health') return next();
+  try {
+    await ensureDbConnected();
+  } catch (err) {
+    console.error('[Olivia DB] Connection failed:', (err as Error).message);
+  }
   if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({
-      error: 'Database is not connected yet. Configure MONGO_URI in server/.env and run seed.',
+      error: 'Database is not connected yet. Configure MONGO_URI in environment variables.',
     });
   }
   next();
@@ -80,14 +109,16 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Serve built Vite frontend when running as a single-origin production deployment (e.g. Render / Railway)
-const clientDistDir = path.resolve(__dirname, '../../dist');
-const clientIndexHtml = path.join(clientDistDir, 'index.html');
-if (fs.existsSync(clientIndexHtml)) {
-  app.use(express.static(clientDistDir));
-  app.get(/^(?!\/api).*/, (_req, res) => {
-    res.sendFile(clientIndexHtml);
-  });
+// Serve built Vite frontend when running as a single-origin Node server (e.g. Render / local preview)
+if (!process.env.VERCEL) {
+  const clientDistDir = path.resolve(__dirname, '../../dist');
+  const clientIndexHtml = path.join(clientDistDir, 'index.html');
+  if (fs.existsSync(clientIndexHtml)) {
+    app.use(express.static(clientDistDir));
+    app.get(/^(?!\/api).*/, (_req, res) => {
+      res.sendFile(clientIndexHtml);
+    });
+  }
 }
 
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -100,7 +131,7 @@ async function connectWithRetry() {
     return;
   }
   try {
-    await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 5000 });
+    await ensureDbConnected();
     console.log('[Olivia DB] Connected to MongoDB');
   } catch (err) {
     console.error('[Olivia DB] MongoDB connection warning:', (err as Error).message);
@@ -108,12 +139,12 @@ async function connectWithRetry() {
   }
 }
 
-async function start() {
+if (!process.env.VERCEL) {
   app.listen(env.port, () => {
     console.log(`[Olivia Server] Running on http://localhost:${env.port}`);
   });
-
   connectWithRetry();
 }
 
-start();
+export { app };
+export default app;
