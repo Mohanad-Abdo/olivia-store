@@ -26,7 +26,7 @@ const authLimiter = rateLimit({
 const registerSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().toLowerCase(),
-  phone: z.string().trim().min(7).max(25),
+  phone: z.string().trim().min(6).max(25),
   password: z.string().min(6).max(128),
   rememberMe: z.boolean().optional(),
 });
@@ -54,7 +54,15 @@ function serializeUser(user: NonNullable<AuthenticatedRequest['user']>) {
 router.post('/register', authLimiter, async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: 'Please provide valid registration details.' });
+    const first = parsed.error.issues[0];
+    const field = first?.path.join('.') || 'field';
+    const messages: Record<string, string> = {
+      name: 'Please enter your name (at least 2 characters).',
+      email: 'Please enter a valid email address.',
+      phone: 'Please enter a valid phone number (at least 6 digits).',
+      password: 'Password must be at least 6 characters.',
+    };
+    return res.status(400).json({ error: messages[field] || 'Please provide valid registration details.' });
   }
 
   const { name, email, phone, password, rememberMe = true } = parsed.data;
@@ -136,7 +144,7 @@ router.get('/me', optionalAuth, (req: AuthenticatedRequest, res) => {
 router.put('/profile', requireAuth, async (req: AuthenticatedRequest, res) => {
   const schema = z.object({
     name: z.string().trim().min(2).max(100).optional(),
-    phone: z.string().trim().min(7).max(25).optional(),
+    phone: z.string().trim().min(6).max(25).optional(),
     defaultGovernorate: z.string().trim().max(80).optional(),
     defaultCity: z.string().trim().max(80).optional(),
     defaultStreet: z.string().trim().max(250).optional(),

@@ -48,7 +48,7 @@ export const CartPage: React.FC = () => {
                     )}
                   </Link>
 
-                  <div className="flex-1 min-w-[180px] space-y-1">
+                  <div className="w-full sm:w-auto sm:flex-1 min-w-0 space-y-1">
                     <Link
                       to={`/product/${item.slug}`}
                       className="font-display text-lg font-bold text-[#241A12] hover:text-[#9E650D]"

@@ -186,7 +186,7 @@ export const AdminDashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FCF9F2]">
+    <div className="min-h-screen bg-[#FCF9F2] overflow-x-clip">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#241A12]/10 bg-[#241A12] text-[#FCF9F2]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">

@@ -56,17 +56,38 @@ const apiLimiter = rateLimit({
 });
 app.use('/api', apiLimiter);
 
-let connectPromise: Promise<typeof mongoose> | null = null;
+let connectPromise: Promise<void> | null = null;
+
+async function connectOnce(): Promise<void> {
+  if (mongoose.connection.readyState === 1) return;
+  if (mongoose.connection.readyState === 2) {
+    await mongoose.connection.asPromise();
+    return;
+  }
+  await mongoose.connect(env.mongoUri, {
+    serverSelectionTimeoutMS: 12000,
+    connectTimeoutMS: 12000,
+    socketTimeoutMS: 20000,
+    maxPoolSize: 5,
+  });
+}
 
 export async function ensureDbConnected(): Promise<void> {
   if (mongoose.connection.readyState === 1) return;
   if (!connectPromise) {
-    connectPromise = mongoose
-      .connect(env.mongoUri, { serverSelectionTimeoutMS: 8000 })
-      .catch((err) => {
-        connectPromise = null;
-        throw err;
-      });
+    connectPromise = (async () => {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          await connectOnce();
+          if (mongoose.connection.readyState === 1) return;
+        } catch (err) {
+          if (attempt === 1) throw err;
+          await new Promise((r) => setTimeout(r, 300));
+        }
+      }
+    })().finally(() => {
+      connectPromise = null;
+    });
   }
   await connectPromise;
 }

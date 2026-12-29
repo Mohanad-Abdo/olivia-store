@@ -11,10 +11,13 @@
   --olivia-border: rgba(36, 26, 18, 0.1);
 }
 
-html {
+html,
+body {
   scroll-behavior: smooth;
   background-color: var(--olivia-ivory);
   color: var(--olivia-espresso);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 html[dir="rtl"] body {

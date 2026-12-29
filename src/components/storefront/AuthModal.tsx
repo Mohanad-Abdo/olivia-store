@@ -62,7 +62,7 @@ export const AuthModal: React.FC = () => {
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            className="relative z-10 w-full max-w-md rounded-3xl border border-[#C98A1A]/25 bg-[#FCF9F2] p-6 sm:p-8 shadow-2xl"
+            className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#C98A1A]/25 bg-[#FCF9F2] p-5 sm:p-8 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-4 mb-5">
               <div className="flex items-center gap-2.5">
@@ -103,6 +103,7 @@ export const AuthModal: React.FC = () => {
                       id="auth-name"
                       type="text"
                       required
+                      minLength={2}
                       autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -120,6 +121,7 @@ export const AuthModal: React.FC = () => {
                       id="auth-phone"
                       type="tel"
                       required
+                      minLength={6}
                       autoComplete="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}

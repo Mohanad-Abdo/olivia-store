@@ -98,8 +98,8 @@ export const ShopPage: React.FC = () => {
 
         {/* Filters */}
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[220px]">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="relative w-full sm:w-auto sm:flex-1 min-w-0">
               <Search className="pointer-events-none absolute top-1/2 start-3 -translate-y-1/2 h-4 w-4 text-[#6B5848]" />
               <input
                 type="search"
@@ -114,7 +114,7 @@ export const ShopPage: React.FC = () => {
               value={selectedBadge}
               onChange={(e) => setSelectedBadge(e.target.value)}
               aria-label="Badge filter"
-              className="rounded-xl border border-[#241A12]/15 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#241A12]"
+              className="flex-1 sm:flex-initial min-w-0 rounded-xl border border-[#241A12]/15 bg-white px-3 py-2.5 text-xs font-semibold text-[#241A12]"
             >
               <option value="all">{lang === 'ar' ? 'كل التصنيفات' : 'All Badges'}</option>
               <option value="best_seller">{t.badges.best_seller}</option>

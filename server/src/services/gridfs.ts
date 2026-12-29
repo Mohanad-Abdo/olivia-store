@@ -5,12 +5,14 @@ import { Readable } from 'stream';
 const BUCKET_NAME = 'olivia_uploads';
 
 let bucket: GridFSBucket | null = null;
+let bucketDb: unknown = null;
 
 export function getGridFSBucket(): GridFSBucket {
   if (!mongoose.connection.db) {
     throw new Error('MongoDB connection is not ready for GridFS');
   }
-  if (!bucket) {
+  if (!bucket || bucketDb !== mongoose.connection.db) {
+    bucketDb = mongoose.connection.db;
     bucket = new GridFSBucket(mongoose.connection.db, {
       bucketName: BUCKET_NAME,
     });

@@ -42,7 +42,7 @@ const ScrollToTop: React.FC = () => {
 };
 
 const StorefrontLayout: React.FC = () => (
-  <div className="relative min-h-screen flex flex-col bg-[#FCF9F2] text-[#241A12]">
+  <div className="relative min-h-screen flex flex-col bg-[#FCF9F2] text-[#241A12] overflow-x-clip">
     <AmbientBackground />
     <PromoTicker />
     <Header />

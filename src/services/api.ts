@@ -1,6 +1,6 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}, attempt = 0): Promise<T> {
   const isFormData = options.body instanceof FormData;
   const headers: HeadersInit = isFormData
     ? options.headers || {}
@@ -14,6 +14,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     credentials: 'include',
     headers,
   });
+
+  if (response.status === 503 && attempt === 0) {
+    await new Promise((r) => setTimeout(r, 550));
+    return request<T>(path, options, 1);
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {

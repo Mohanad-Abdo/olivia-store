@@ -48,14 +48,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       type="button"
       onClick={handleClick}
       aria-label={lang === 'ar' ? 'أوليفيا — الرئيسية' : 'Olivia — Home'}
-      className="group inline-flex items-center gap-2.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C98A1A] rounded-lg px-1 py-0.5 cursor-pointer"
+      className="group inline-flex shrink-0 items-center gap-1.5 sm:gap-2.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C98A1A] rounded-lg px-0.5 sm:px-1 py-0.5 cursor-pointer"
     >
       <svg
         width={dimensions}
         height={dimensions}
         viewBox="0 0 64 64"
         fill="none"
-        className="transition-transform duration-200 active:scale-95"
+        className="h-8 w-8 sm:h-auto sm:w-auto shrink-0 transition-transform duration-200 active:scale-95"
       >
         <circle
           cx="32"
@@ -87,14 +87,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {showWordmark && (
         <div className="flex flex-col text-start leading-none">
           <span
-            className={`font-display font-semibold tracking-wider ${
-              size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl'
+            className={`font-display font-semibold tracking-wide sm:tracking-wider ${
+              size === 'lg' ? 'text-xl sm:text-2xl' : size === 'sm' ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
             } ${tone === 'light' ? 'text-[#FCF9F2]' : 'text-[#241A12]'}`}
           >
             {lang === 'ar' ? 'أوليفيا' : 'OLIVIA'}
           </span>
           <span
-            className={`text-[10px] tracking-[0.2em] uppercase ${
+            className={`text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] uppercase ${
               tone === 'light' ? 'text-[#F4ECDD]/70' : 'text-[#6B5848]'
             }`}
           >

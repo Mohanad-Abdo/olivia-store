@@ -35,7 +35,7 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#241A12]/10 bg-[#FCF9F2]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         <BrandLogo enableSecretTrigger size="md" />
 
         <nav className="hidden md:flex items-center gap-7">
@@ -57,9 +57,9 @@ export const Header: React.FC = () => {
           })}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Currency Switcher */}
-          <div className="flex items-center rounded-full border border-[#C98A1A]/25 bg-[#F4ECDD]/70 p-0.5 text-xs font-semibold">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          {/* Currency Switcher (desktop/tablet top bar; mobile inside drawer) */}
+          <div className="hidden sm:flex items-center rounded-full border border-[#C98A1A]/25 bg-[#F4ECDD]/70 p-0.5 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setCurrency('EGP')}
@@ -89,7 +89,7 @@ export const Header: React.FC = () => {
             type="button"
             onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
             aria-label="Toggle language"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#241A12]/12 bg-[#FCF9F2] px-3 py-1.5 text-xs font-semibold text-[#241A12] hover:border-[#C98A1A] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[#241A12]/12 bg-[#FCF9F2] px-2.5 py-1.5 sm:px-3 text-xs font-semibold text-[#241A12] hover:border-[#C98A1A] transition-colors cursor-pointer"
           >
             <Globe className="h-3.5 w-3.5 text-[#9E650D]" />
             <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
@@ -129,7 +129,7 @@ export const Header: React.FC = () => {
             type="button"
             onClick={() => setIsCartOpen(true)}
             aria-label={t.cart.title}
-            className="relative inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#B87308] via-[#C98A1A] to-[#DF961C] px-3.5 py-2 text-xs font-semibold text-[#FCF9F2] shadow-sm shadow-[#C98A1A]/25 hover:from-[#9E650D] hover:to-[#C98A1A] transition-colors cursor-pointer"
+            className="relative inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-gradient-to-r from-[#B87308] via-[#C98A1A] to-[#DF961C] px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-[#FCF9F2] shadow-sm shadow-[#C98A1A]/25 hover:from-[#9E650D] hover:to-[#C98A1A] transition-colors cursor-pointer"
           >
             <ShoppingBag className="h-4 w-4 text-[#FFF4D2]" />
             <span className="hidden sm:inline">{t.cart.title}</span>
@@ -143,7 +143,7 @@ export const Header: React.FC = () => {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Menu"
-            className="md:hidden rounded-lg border border-[#241A12]/15 p-2 text-[#241A12]"
+            className="md:hidden rounded-lg border border-[#241A12]/15 p-1.5 sm:p-2 text-[#241A12]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -171,6 +171,37 @@ export const Header: React.FC = () => {
             >
               {t.nav.policies}
             </Link>
+          </div>
+
+          {/* Mobile Currency Switcher */}
+          <div className="flex items-center justify-between border-t border-[#241A12]/10 pt-3">
+            <span className="text-xs font-semibold text-[#6B5848]">
+              {lang === 'ar' ? 'العملة' : 'Currency'}
+            </span>
+            <div className="flex items-center rounded-full border border-[#C98A1A]/25 bg-[#F4ECDD]/70 p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setCurrency('EGP')}
+                className={`rounded-full px-3 py-1 transition-colors cursor-pointer ${
+                  currency === 'EGP'
+                    ? 'bg-gradient-to-r from-[#B87308] to-[#DF961C] text-[#FCF9F2] shadow-xs'
+                    : 'text-[#6B5848]'
+                }`}
+              >
+                EGP
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrency('USD')}
+                className={`rounded-full px-3 py-1 transition-colors cursor-pointer ${
+                  currency === 'USD'
+                    ? 'bg-gradient-to-r from-[#B87308] to-[#DF961C] text-[#FCF9F2] shadow-xs'
+                    : 'text-[#6B5848]'
+                }`}
+              >
+                USD
+              </button>
+            </div>
           </div>
           <div className="border-t border-[#241A12]/10 pt-3">
             {user ? (

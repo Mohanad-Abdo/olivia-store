@@ -73,7 +73,7 @@ export const TrackOrderPage: React.FC = () => {
             return (
               <div
                 key={order._id}
-                className="rounded-3xl border border-[#241A12]/12 bg-[#FCF9F2] p-6 sm:p-8 shadow-xs space-y-6"
+                className="min-w-0 overflow-hidden rounded-3xl border border-[#241A12]/12 bg-[#FCF9F2] p-5 sm:p-8 shadow-xs space-y-6"
               >
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#241A12]/10 pb-4">

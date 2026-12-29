@@ -103,13 +103,13 @@ export const HomePage: React.FC = () => {
       <CursorAmbientGlow className="relative overflow-hidden bg-gradient-to-b from-[#FCF9F2] via-[#FCF9F2] to-[#F4ECDD]/65">
         <HoneyDripReveal />
 
-        <div className="mx-auto max-w-7xl px-4 pt-12 pb-14 sm:px-6 sm:pt-18 sm:pb-20 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-12 items-center">
+        <div className="mx-auto max-w-7xl px-4 pt-10 pb-12 sm:px-6 sm:pt-18 sm:pb-20 lg:px-8">
+          <div className="grid gap-8 sm:gap-10 lg:grid-cols-12 items-center">
             <motion.div
               initial={prefersReduced ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6 space-y-6"
+              className="lg:col-span-6 min-w-0 space-y-5 sm:space-y-6"
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-[#C98A1A]/35 bg-[#F4ECDD]/90 px-3.5 py-1.5 text-xs font-semibold text-[#9E650D]">
                 <Hexagon className="h-3.5 w-3.5 fill-[#C98A1A]/25 text-[#C98A1A]" />
@@ -162,27 +162,27 @@ export const HomePage: React.FC = () => {
               initial={prefersReduced ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.72, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6"
+              className="lg:col-span-6 min-w-0"
             >
-              <div className="relative grid grid-cols-12 gap-4 items-center">
+              <div className="relative grid grid-cols-12 gap-2.5 sm:gap-4 items-center">
                 {heroJars[0] && (
                   <Link
                     to={`/product/${heroJars[0].slug}`}
-                    className="olivia-card-sheen col-span-7 group relative overflow-hidden rounded-3xl border border-[#C98A1A]/30 bg-white p-3 pb-24 shadow-xl aspect-square"
+                    className="olivia-card-sheen col-span-7 min-w-0 group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#C98A1A]/30 bg-white p-2 pb-16 sm:p-3 sm:pb-24 shadow-xl aspect-square"
                   >
                     <img
                       src={heroJars[0].images[0]}
                       alt={lang === 'ar' ? heroJars[0].nameAr : heroJars[0].nameEn}
                       className="h-full w-full object-contain"
                     />
-                    <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/95 p-3 backdrop-blur-md shadow-sm">
-                      <div className="text-[11px] font-semibold text-[#4F6346]">
+                    <div className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3 rounded-xl sm:rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/95 p-2 sm:p-3 backdrop-blur-md shadow-sm">
+                      <div className="text-[10px] sm:text-[11px] font-semibold text-[#4F6346] truncate">
                         {lang === 'ar' ? heroJars[0].originAr : heroJars[0].originEn}
                       </div>
-                      <div className="font-display text-sm sm:text-base font-bold text-[#241A12] truncate">
+                      <div className="font-display text-xs sm:text-base font-bold text-[#241A12] truncate">
                         {lang === 'ar' ? heroJars[0].nameAr : heroJars[0].nameEn}
                       </div>
-                      <div className="text-xs font-bold text-[#9E650D] mt-0.5">
+                      <div className="text-[11px] sm:text-xs font-bold text-[#9E650D] mt-0.5">
                         {formatMoney(
                           currency === 'USD'
                             ? heroJars[0].variants[0].priceUsd
@@ -195,23 +195,23 @@ export const HomePage: React.FC = () => {
                   </Link>
                 )}
 
-                <div className="col-span-5 flex flex-col gap-4">
+                <div className="col-span-5 min-w-0 flex flex-col gap-2.5 sm:gap-4">
                   {heroJars.slice(1, 3).map((jar) => (
                     <Link
                       key={jar._id}
                       to={`/product/${jar.slug}`}
-                      className="olivia-card-sheen group relative overflow-hidden rounded-3xl border border-[#241A12]/12 bg-white p-2 pb-16 shadow-md aspect-square"
+                      className="olivia-card-sheen min-w-0 group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#241A12]/12 bg-white p-1.5 pb-12 sm:p-2 sm:pb-16 shadow-md aspect-square"
                     >
                       <img
                         src={jar.images[0]}
                         alt={lang === 'ar' ? jar.nameAr : jar.nameEn}
                         className="h-full w-full object-contain"
                       />
-                      <div className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-[#241A12]/82 px-3 py-2 text-[#FCF9F2] backdrop-blur-sm">
-                        <div className="text-xs font-semibold truncate">
+                      <div className="absolute inset-x-1.5 bottom-1.5 sm:inset-x-2.5 sm:bottom-2.5 rounded-lg sm:rounded-xl bg-[#241A12]/82 px-2 py-1.5 sm:px-3 sm:py-2 text-[#FCF9F2] backdrop-blur-sm">
+                        <div className="text-[10px] sm:text-xs font-semibold truncate">
                           {lang === 'ar' ? jar.nameAr : jar.nameEn}
                         </div>
-                        <div className="text-[11px] text-[#E5B85C] font-bold">
+                        <div className="text-[10px] sm:text-[11px] text-[#E5B85C] font-bold">
                           {formatMoney(
                             currency === 'USD'
                               ? jar.variants[0].priceUsd
@@ -287,8 +287,8 @@ export const HomePage: React.FC = () => {
                 <p className="text-sm text-[#6B5848]">{t.discovery.subtitle}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="relative flex-1 sm:w-64">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <div className="relative w-full sm:w-64 min-w-0">
                   <Search className="pointer-events-none absolute top-1/2 start-3 -translate-y-1/2 h-4 w-4 text-[#6B5848]" />
                   <input
                     type="search"
@@ -305,7 +305,7 @@ export const HomePage: React.FC = () => {
                     setSortBy(e.target.value as 'featured' | 'price_asc' | 'price_desc')
                   }
                   aria-label="Sort products"
-                  className="rounded-xl border border-[#241A12]/15 bg-white px-3 py-2.5 text-xs font-medium text-[#241A12] focus:border-[#C98A1A] focus-visible:ring-2 focus-visible:ring-[#C98A1A]/40 focus:outline-none"
+                  className="flex-1 sm:flex-initial min-w-0 rounded-xl border border-[#241A12]/15 bg-white px-3 py-2.5 text-xs font-medium text-[#241A12] focus:border-[#C98A1A] focus-visible:ring-2 focus-visible:ring-[#C98A1A]/40 focus:outline-none"
                 >
                   <option value="featured">{t.discovery.sortFeatured}</option>
                   <option value="price_asc">{t.discovery.sortPriceAsc}</option>
