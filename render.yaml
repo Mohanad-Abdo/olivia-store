@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: olivia-store
+    runtime: node
+    plan: free
+    buildCommand: npm run build:all
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_PATH
+        value: /atelier-ctrl-olivia
+      - key: VITE_ADMIN_PATH
+        value: /atelier-ctrl-olivia
+      - key: ADMIN_EMAIL
+        value: owner@olivia-store.net
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false

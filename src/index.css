@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+:root {
+  --olivia-ivory: #FCF9F2;
+  --olivia-linen: #F4ECDD;
+  --olivia-amber: #C98A1A;
+  --olivia-caramel: #9E650D;
+  --olivia-espresso: #241A12;
+  --olivia-cocoa: #6B5848;
+  --olivia-olive: #4F6346;
+  --olivia-border: rgba(36, 26, 18, 0.1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--olivia-ivory);
+  color: var(--olivia-espresso);
+}
+
+html[dir="rtl"] body {
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] .font-display {
+  font-family: 'Alexandria', 'IBM Plex Sans Arabic', sans-serif;
+}
+
+html[dir="ltr"] body {
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+html[dir="ltr"] h1,
+html[dir="ltr"] h2,
+html[dir="ltr"] h3,
+html[dir="ltr"] .font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Warm golden honeycomb pattern overlay */
+.olivia-honeycomb-bg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%23C98A1A' stroke-opacity='0.075' stroke-width='1'%3E%3Cpath d='M28 0l28 16.33v32.67L28 65.33 0 49V16.33L28 0zm0 98l28-16.33V49L28 32.67 0 49v32.67L28 98z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 98px;
+}
+
+/* Diagonal golden specular sheen sweep across product jar cards */
+@keyframes olivia-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.olivia-card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.olivia-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 244, 204, 0.58) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.olivia-card-sheen:hover::after {
+  animation: olivia-sheen 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Promo Ticker & Best Sellers Auto-Scroll */
+@keyframes olivia-marquee-ltr {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes olivia-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
+.animate-olivia-marquee-ltr {
+  animation: olivia-marquee-ltr 34s linear infinite;
+}
+
+.animate-olivia-marquee-rtl {
+  animation: olivia-marquee-rtl 34s linear infinite;
+}
+
+.animate-olivia-bestsellers-ltr {
+  animation: olivia-marquee-ltr 78s linear infinite;
+}
+
+.animate-olivia-bestsellers-rtl {
+  animation: olivia-marquee-rtl 78s linear infinite;
+}
+
+.olivia-marquee-paused:hover .animate-olivia-marquee-ltr,
+.olivia-marquee-paused:hover .animate-olivia-marquee-rtl,
+.olivia-marquee-paused:hover .animate-olivia-bestsellers-ltr,
+.olivia-marquee-paused:hover .animate-olivia-bestsellers-rtl,
+.olivia-marquee-paused:focus-within .animate-olivia-bestsellers-ltr,
+.olivia-marquee-paused:focus-within .animate-olivia-bestsellers-rtl {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-olivia-marquee-ltr,
+  .animate-olivia-marquee-rtl,
+  .animate-olivia-bestsellers-ltr,
+  .animate-olivia-bestsellers-rtl,
+  .olivia-card-sheen:hover::after {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
