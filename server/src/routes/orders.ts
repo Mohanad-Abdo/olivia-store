@@ -71,10 +71,11 @@ const createOrderSchema = z.object({
   paymentReference: z.string().trim().max(120).optional().default(''),
 });
 
-router.post('/', requireAuth, async (req: AuthenticatedRequest, res) => {
-  if (!req.user) {
-    return res.status(401).json({ error: 'Authentication required' });
-  }
+router.post('/', requireAuth, async (req: AuthenticatedRequest, res, next) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
 
   const parsed = createOrderSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -276,6 +277,9 @@ router.post('/', requireAuth, async (req: AuthenticatedRequest, res) => {
   sendTelegramOrderAlert(order, settings).catch(() => {});
 
   return res.status(201).json({ order });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Strict Ownership Isolation: returns ONLY orders owned by the logged-in user
