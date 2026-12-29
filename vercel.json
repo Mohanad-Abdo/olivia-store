@@ -3,11 +3,15 @@
   "buildCommand": "npm install --include=dev --prefix server && npm run build --prefix server && npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/[...path].mjs": {
+    "api/index.mjs": {
       "maxDuration": 30
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__olivia_path=$1"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
