@@ -119,10 +119,10 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.16em] uppercase text-[#9E650D]">
             <span className="h-2 w-2 rounded-full bg-[#C98A1A]" />
-            <span>{lang === 'ar' ? 'ملخص الأداء المباشر' : 'LIVE STUDIO TELEMETRY'}</span>
+            <span>{lang === 'ar' ? 'ملخص الأداء المباشر' : 'STORE ANALYTICS'}</span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#241A12]">
-            {lang === 'ar' ? 'ملخص المتجر' : 'Studio Overview'}
+            {lang === 'ar' ? 'ملخص المتجر' : 'Store Overview'}
           </h1>
           <p className="text-xs sm:text-sm text-[#6B5848]">
             {lang === 'ar'
