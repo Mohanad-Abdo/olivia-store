@@ -277,6 +277,7 @@ export interface StoreSettings {
     ewallets: {
       enabled: boolean;
       number: string;
+      accountName?: string;
       providerNoteAr: string;
       providerNoteEn: string;
       instructionsAr: string;
@@ -311,6 +312,8 @@ export interface StoreSettings {
       accountName: string;
       iban: string;
       swift: string;
+      bankCountry?: string;
+      accountCurrency?: string;
       instructionsAr: string;
       instructionsEn: string;
     };
@@ -322,6 +325,8 @@ export interface StoreSettings {
     orderReadyEn: string;
     orderDeliveredAr: string;
     orderDeliveredEn: string;
+    orderRejectedAr?: string;
+    orderRejectedEn?: string;
   };
   telegram?: {
     enabled: boolean;

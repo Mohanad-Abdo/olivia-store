@@ -41,6 +41,7 @@ export interface ISettings extends Document {
     ewallets: {
       enabled: boolean;
       number: string;
+      accountName?: string;
       providerNoteAr: string;
       providerNoteEn: string;
       instructionsAr: string;
@@ -75,6 +76,8 @@ export interface ISettings extends Document {
       accountName: string;
       iban: string;
       swift: string;
+      bankCountry?: string;
+      accountCurrency?: string;
       instructionsAr: string;
       instructionsEn: string;
     };
@@ -86,6 +89,8 @@ export interface ISettings extends Document {
     orderReadyEn: string;
     orderDeliveredAr: string;
     orderDeliveredEn: string;
+    orderRejectedAr?: string;
+    orderRejectedEn?: string;
   };
   telegram: {
     enabled: boolean;
@@ -144,6 +149,7 @@ const settingsSchema = new Schema<ISettings>(
       ewallets: {
         enabled: { type: Boolean, default: true },
         number: { type: String, default: '01017865543' },
+        accountName: { type: String, default: 'Olivia Honey Store' },
         providerNoteAr: { type: String, default: 'اتصالات كاش / أورنج كاش / WE Pay' },
         providerNoteEn: { type: String, default: 'Etisalat Cash / Orange Cash / WE Pay' },
         instructionsAr: {
@@ -202,6 +208,8 @@ const settingsSchema = new Schema<ISettings>(
         accountName: { type: String, default: 'Olivia Pure Harvest Co.' },
         iban: { type: String, default: 'EG620010015500000100048291002' },
         swift: { type: String, default: 'CIBEEGCX' },
+        bankCountry: { type: String, default: 'Egypt' },
+        accountCurrency: { type: String, default: 'USD' },
         instructionsAr: {
           type: String,
           default: 'للطلبات الدولية بالدولار: التحويل متاح حصريًا عبر التحويل البنكي الدولي IBAN / SWIFT مع إرفاق إيصال السويفت.',
@@ -242,6 +250,16 @@ const settingsSchema = new Schema<ISettings>(
         type: String,
         default:
           'Thank you for choosing Olivia Store, {customerName} 🍯\nWe hope you enjoy your order #{orderNumber}.',
+      },
+      orderRejectedAr: {
+        type: String,
+        default:
+          'أهلاً {customerName}، لم نتمكن من تأكيد إيصال التحويل للطلب #{orderNumber} من أوليفيا. يرجى الرد بصورة أوضح لنتمكن من مساعدتك فوراً.',
+      },
+      orderRejectedEn: {
+        type: String,
+        default:
+          'Hello {customerName}, we could not verify the payment proof for order #{orderNumber} at Olivia Store. Please reply with a clearer screenshot so our team can assist you immediately.',
       },
     },
     telegram: {

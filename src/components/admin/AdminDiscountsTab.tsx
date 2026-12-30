@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
-import { Plus, Power, Trash2, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Pause, Pencil, Play, Plus, Sparkles, Tag, Trash2, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
-import { Category, Discount, Product } from '../../types';
+import { Category, Discount, Order, Product } from '../../types';
+import { formatMoney } from '../../utils/currency';
 
 interface AdminDiscountsTabProps {
   discounts: Discount[];
   categories: Category[];
   products: Product[];
+  orders?: Order[];
   onRefresh: () => void;
 }
 
@@ -15,6 +17,7 @@ export const AdminDiscountsTab: React.FC<AdminDiscountsTabProps> = ({
   discounts,
   categories,
   products,
+  orders = [],
   onRefresh,
 }) => {
   const { lang, refreshPromos, notify } = useApp();
@@ -85,86 +88,203 @@ export const AdminDiscountsTab: React.FC<AdminDiscountsTabProps> = ({
     }
   };
 
+  const stats = useMemo(() => {
+    const activeCount = discounts.filter((d) => d.isActive).length;
+    const inactiveCount = discounts.length - activeCount;
+    const validOrders = orders.filter((o) => o.status !== 'cancelled' && (o.discountTotal || 0) > 0);
+    const totalSavedEgp = validOrders
+      .filter((o) => o.currency === 'EGP')
+      .reduce((sum, o) => sum + (o.discountTotal || 0), 0);
+    const popular = [...discounts].sort((a, b) => (b.usedCount || 0) - (a.usedCount || 0))[0];
+    return {
+      activeCount,
+      inactiveCount,
+      discountedOrdersCount: validOrders.length,
+      totalSavedEgp,
+      popular,
+    };
+  }, [discounts, orders]);
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-[#6B5848]">
-          {lang === 'ar'
-            ? 'الخصومات النشطة تغذي شريط العروض العلوي في المتجر تلقائيًا وتختفي فور إيقافها.'
-            : 'Active discounts automatically power the storefront Promo Ticker and hide when disabled.'}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#241A12]">
+            {lang === 'ar' ? 'الخصومات والعروض' : 'Discounts & Promotions'}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#6B5848]">
+            {lang === 'ar'
+              ? 'إنشاء عروض تلقائية على المتجر/الفئات/المنتجات أو كوبونات خصم — تغذي شريط العروض تلقائياً.'
+              : 'Create automatic storewide/category/product offers or checkout coupon codes.'}
+          </p>
+        </div>
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#241A12] px-4 py-2.5 text-xs font-semibold text-[#FCF9F2] hover:bg-[#9E650D] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#241A12] to-[#3B2A1A] px-4 py-2.5 text-xs font-semibold text-[#FCF9F2] hover:from-[#9E650D] hover:to-[#C98A1A] transition-colors cursor-pointer"
         >
-          <Plus className="h-4 w-4 text-[#E5B85C]" />
-          <span>{lang === 'ar' ? 'إضافة خصم / كوبون' : 'Add Discount'}</span>
+          <Plus className="h-4 w-4 text-[#F4C451]" />
+          <span>{lang === 'ar' ? 'إنشاء عرض / كوبون' : 'Create Promotion'}</span>
         </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {discounts.map((d) => (
-          <div
-            key={d._id}
-            className={`rounded-2xl border p-5 space-y-3 ${
-              d.isActive
-                ? 'border-[#C98A1A] bg-[#FCF9F2]'
-                : 'border-[#241A12]/10 bg-[#F4ECDD]/40 opacity-75'
-            }`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="font-display text-base font-bold text-[#241A12]">
-                  {lang === 'ar' ? d.nameAr : d.nameEn}
-                </h3>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-md bg-[#241A12] px-2 py-0.5 font-mono font-bold text-[#E5B85C]">
-                    {d.code || (lang === 'ar' ? 'خصم تلقائي' : 'AUTO')}
-                  </span>
-                  <span className="font-semibold text-[#9E650D]">
-                    {d.type === 'percentage'
-                      ? `${d.percentageValue}%`
-                      : `${d.valueEgp} EGP / $${d.valueUsd}`}
-                  </span>
-                  <span className="text-[#6B5848]">
-                    ({d.scope}) • {lang === 'ar' ? 'الاستخدام:' : 'Used:'} {d.usedCount}
-                    {d.usageLimit ? ` / ${d.usageLimit}` : ''}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => toggleActive(d)}
-                  title={d.isActive ? 'Pause' : 'Activate'}
-                  className={`rounded-lg p-1.5 cursor-pointer ${
-                    d.isActive
-                      ? 'bg-[#4F6346]/15 text-[#4F6346]'
-                      : 'bg-[#241A12]/10 text-[#6B5848]'
-                  }`}
-                >
-                  <Power className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditing(d)}
-                  className="rounded-lg border border-[#241A12]/15 bg-white px-2.5 py-1 text-xs font-semibold cursor-pointer"
-                >
-                  {lang === 'ar' ? 'تعديل' : 'Edit'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(d._id)}
-                  className="rounded-lg bg-red-50 p-1.5 text-red-700 cursor-pointer"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+      {/* 4 Summary KPI Cards + Most Popular Promo Card */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-1">
+          <div className="text-[11px] font-semibold text-[#6B5848]">
+            {lang === 'ar' ? 'العروض النشطة' : 'Active Discounts'}
           </div>
-        ))}
+          <div className="text-2xl font-bold text-[#241A12]">{stats.activeCount}</div>
+        </div>
+        <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-1">
+          <div className="text-[11px] font-semibold text-[#6B5848]">
+            {lang === 'ar' ? 'متوقفة / منتهية' : 'Expired / Inactive'}
+          </div>
+          <div className="text-2xl font-bold text-[#241A12]">{stats.inactiveCount}</div>
+        </div>
+        <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-1">
+          <div className="text-[11px] font-semibold text-[#6B5848]">
+            {lang === 'ar' ? 'طلبات استخدمت خصم' : 'Discounted Orders'}
+          </div>
+          <div className="text-2xl font-bold text-[#241A12]">{stats.discountedOrdersCount}</div>
+        </div>
+        <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-1">
+          <div className="text-[11px] font-semibold text-[#6B5848]">
+            {lang === 'ar' ? 'إجمالي توفير العملاء' : 'Total Saved by Customers'}
+          </div>
+          <div className="text-xl font-bold text-[#9E650D]">
+            {formatMoney(stats.totalSavedEgp, 'EGP', lang)}
+          </div>
+        </div>
+        <div className="rounded-2xl bg-gradient-to-br from-[#241A12] to-[#3B2A1A] p-4 text-[#FCF9F2] space-y-1">
+          <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#F4C451]">
+            <Sparkles className="h-3 w-3" />
+            <span>{lang === 'ar' ? 'الأكثر استخداماً' : 'Most Popular'}</span>
+          </div>
+          <div className="font-display text-sm font-bold truncate">
+            {stats.popular
+              ? lang === 'ar'
+                ? stats.popular.nameAr
+                : stats.popular.nameEn
+              : lang === 'ar'
+              ? 'لا يوجد'
+              : 'None yet'}
+          </div>
+          <div className="text-[11px] text-[#F4ECDD]/70">
+            {stats.popular
+              ? `${stats.popular.usedCount || 0} ${lang === 'ar' ? 'مرة' : 'uses'}`
+              : '—'}
+          </div>
+        </div>
+      </div>
+
+      {/* Promotions Table with Play/Pause, Edit & Delete */}
+      <div className="overflow-x-auto rounded-2xl border border-[#241A12]/10 bg-white shadow-2xs">
+        <table className="w-full text-start text-xs">
+          <thead className="border-b border-[#241A12]/8 bg-[#FCF9F2] text-[#6B5848]">
+            <tr>
+              <th className="p-3.5 text-start font-bold uppercase tracking-wider text-[10px]">
+                {lang === 'ar' ? 'العرض' : 'Promotion'}
+              </th>
+              <th className="p-3.5 text-start font-bold uppercase tracking-wider text-[10px]">
+                {lang === 'ar' ? 'القيمة' : 'Value'}
+              </th>
+              <th className="p-3.5 text-start font-bold uppercase tracking-wider text-[10px]">
+                {lang === 'ar' ? 'النطاق' : 'Scope'}
+              </th>
+              <th className="p-3.5 text-start font-bold uppercase tracking-wider text-[10px]">
+                {lang === 'ar' ? 'الكوبون' : 'Coupon'}
+              </th>
+              <th className="p-3.5 text-start font-bold uppercase tracking-wider text-[10px]">
+                {lang === 'ar' ? 'الجدول' : 'Schedule'}
+              </th>
+              <th className="p-3.5 text-start font-bold uppercase tracking-wider text-[10px]">
+                {lang === 'ar' ? 'الحالة' : 'Status'}
+              </th>
+              <th className="p-3.5 text-end font-bold uppercase tracking-wider text-[10px]">
+                {lang === 'ar' ? 'إجراءات' : 'Actions'}
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#241A12]/8">
+            {discounts.map((d) => (
+              <tr key={d._id} className="hover:bg-[#F4ECDD]/30">
+                <td className="p-3.5">
+                  <div className="font-bold text-[#241A12]">
+                    {lang === 'ar' ? d.nameAr : d.nameEn}
+                  </div>
+                  <div className="text-[11px] text-[#6B5848] max-w-[240px] truncate">
+                    {lang === 'ar' ? d.bannerTextAr : d.bannerTextEn}
+                  </div>
+                </td>
+                <td className="p-3.5 font-bold text-[#9E650D]">
+                  {d.type === 'percentage'
+                    ? `${d.percentageValue}% OFF`
+                    : `${d.valueEgp} EGP / $${d.valueUsd} OFF`}
+                </td>
+                <td className="p-3.5 capitalize text-[#6B5848]">{d.scope}</td>
+                <td className="p-3.5">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#C98A1A]/35 bg-[#FCF9F2] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#241A12]">
+                    <Tag className="h-3 w-3 text-[#C98A1A]" />
+                    <span>{d.code || (lang === 'ar' ? 'تلقائي' : 'Automatic')}</span>
+                  </span>
+                </td>
+                <td className="p-3.5 text-[11px] text-[#6B5848]">
+                  {d.startsAt || d.endsAt
+                    ? `${d.startsAt ? new Date(d.startsAt).toLocaleDateString() : '—'} → ${
+                        d.endsAt ? new Date(d.endsAt).toLocaleDateString() : '∞'
+                      }`
+                    : lang === 'ar'
+                    ? 'دائم'
+                    : 'Always'}
+                </td>
+                <td className="p-3.5">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      d.isActive
+                        ? 'bg-[#4F6346]/12 text-[#4F6346]'
+                        : 'bg-[#241A12]/10 text-[#6B5848]'
+                    }`}
+                  >
+                    {d.isActive ? (lang === 'ar' ? 'نشط' : 'Active') : lang === 'ar' ? 'متوقف' : 'Paused'}
+                  </span>
+                </td>
+                <td className="p-3.5 text-end">
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleActive(d)}
+                      title={d.isActive ? (lang === 'ar' ? 'إيقاف' : 'Pause') : lang === 'ar' ? 'تشغيل' : 'Activate'}
+                      className={`rounded-lg border p-1.5 cursor-pointer ${
+                        d.isActive
+                          ? 'border-[#C98A1A]/40 bg-[#FCF9F2] text-[#9E650D] hover:bg-[#C98A1A] hover:text-white'
+                          : 'border-[#4F6346]/30 bg-[#4F6346]/10 text-[#4F6346] hover:bg-[#4F6346] hover:text-white'
+                      }`}
+                    >
+                      {d.isActive ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(d)}
+                      title={lang === 'ar' ? 'تعديل' : 'Edit'}
+                      className="rounded-lg border border-[#241A12]/15 bg-white p-1.5 text-[#241A12] hover:border-[#C98A1A] cursor-pointer"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(d._id)}
+                      title={lang === 'ar' ? 'حذف' : 'Delete'}
+                      className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       {editing && (

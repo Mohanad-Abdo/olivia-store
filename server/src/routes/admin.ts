@@ -82,6 +82,14 @@ router.get('/overview', async (_req, res) => {
     }
   }
 
+  const discountedOrders = nonCancelled.filter((o) => (o.discountTotal || 0) > 0);
+  const totalSavingsEgp = discountedOrders
+    .filter((o) => o.currency === 'EGP')
+    .reduce((sum, o) => sum + (o.discountTotal || 0), 0);
+  const totalSavingsUsd = discountedOrders
+    .filter((o) => o.currency === 'USD')
+    .reduce((sum, o) => sum + (o.discountTotal || 0), 0);
+
   return res.json({
     overview: {
       totalOrders: orders.length,
@@ -92,6 +100,9 @@ router.get('/overview', async (_req, res) => {
       lowStockWarnings,
       activeDiscountsCount,
       customersCount,
+      discountedOrdersCount: discountedOrders.length,
+      totalSavingsEgp: Math.round(totalSavingsEgp * 100) / 100,
+      totalSavingsUsd: Math.round(totalSavingsUsd * 100) / 100,
       monthlySummary: Array.from(monthlyMap.values()),
     },
   });
@@ -285,6 +296,40 @@ router.post('/telegram/test', async (req, res) => {
   }
 
   return res.json({ ok: true });
+});
+
+router.post('/telegram/detect-chat', async (req, res) => {
+  const settings = await getOrCreateSettings();
+  const botToken = String(req.body?.botToken || settings.telegram.botToken || '').trim();
+  if (!botToken) {
+    return res.status(400).json({ error: 'Please enter your Telegram Bot Token first.' });
+  }
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates`);
+    const data = (await response.json()) as {
+      ok?: boolean;
+      description?: string;
+      result?: { message?: { chat?: { id?: number | string } } }[];
+    };
+    if (!response.ok || !data.ok) {
+      return res.status(400).json({ error: data.description || 'Failed to read Telegram updates' });
+    }
+    const updates = data.result || [];
+    const latestChatId = [...updates]
+      .reverse()
+      .find((u) => u.message?.chat?.id !== undefined)?.message?.chat?.id;
+    if (!latestChatId) {
+      return res.status(404).json({
+        error: 'No recent messages found. Open your bot in Telegram and send /start first.',
+      });
+    }
+    return res.json({ chatId: String(latestChatId) });
+  } catch (err) {
+    return res.status(500).json({
+      error: err instanceof Error ? err.message : 'Could not contact Telegram API',
+    });
+  }
 });
 
 export default router;

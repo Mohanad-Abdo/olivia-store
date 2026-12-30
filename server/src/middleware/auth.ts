@@ -12,11 +12,16 @@ export interface AuthenticatedRequest extends Request {
 interface TokenPayload {
   userId: string;
   role: 'customer' | 'admin';
+  tokenVersion?: number;
 }
 
 export function signAuthToken(user: IUser, rememberMe = true): string {
   return jwt.sign(
-    { userId: user._id.toString(), role: user.role } as TokenPayload,
+    {
+      userId: user._id.toString(),
+      role: user.role,
+      tokenVersion: user.tokenVersion ?? 0,
+    } as TokenPayload,
     env.jwtSecret,
     { expiresIn: rememberMe ? '30d' : '24h' }
   );
@@ -49,7 +54,7 @@ export async function optionalAuth(req: AuthenticatedRequest, _res: Response, ne
 
     const decoded = jwt.verify(token, env.jwtSecret) as TokenPayload;
     const user = await User.findById(decoded.userId);
-    if (user) {
+    if (user && (decoded.tokenVersion ?? 0) === (user.tokenVersion ?? 0)) {
       req.user = user;
     }
   } catch {
@@ -71,8 +76,8 @@ export async function requireAuth(req: AuthenticatedRequest, res: Response, next
 
     const decoded = jwt.verify(token, env.jwtSecret) as TokenPayload;
     const user = await User.findById(decoded.userId);
-    if (!user) {
-      return res.status(401).json({ error: 'Account no longer exists' });
+    if (!user || (decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+      return res.status(401).json({ error: 'Account session expired or revoked' });
     }
 
     req.user = user;

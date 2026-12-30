@@ -9,6 +9,7 @@ export interface IUser extends Document {
   defaultGovernorate?: string;
   defaultCity?: string;
   defaultStreet?: string;
+  tokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,6 +24,7 @@ const userSchema = new Schema<IUser>(
     defaultGovernorate: { type: String, trim: true },
     defaultCity: { type: String, trim: true },
     defaultStreet: { type: String, trim: true },
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

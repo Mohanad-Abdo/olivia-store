@@ -160,4 +160,43 @@ router.put('/profile', requireAuth, async (req: AuthenticatedRequest, res) => {
   return res.json({ user: serializeUser(req.user) });
 });
 
+router.post('/change-password', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(8).max(128),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success || !req.user) {
+    return res.status(400).json({ error: 'New password must be at least 8 characters.' });
+  }
+
+  const user = await User.findById(req.user._id).select('+passwordHash');
+  if (!user) {
+    return res.status(404).json({ error: 'Account not found.' });
+  }
+
+  const valid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+  if (!valid) {
+    return res.status(401).json({ error: 'Current password is incorrect.' });
+  }
+
+  user.passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+  await user.save();
+
+  const token = signAuthToken(user, true);
+  setAuthCookie(res, token, true);
+  return res.json({ ok: true });
+});
+
+router.post('/revoke-sessions', requireAuth, async (req: AuthenticatedRequest, res) => {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Authentication required.' });
+  }
+  req.user.tokenVersion = (req.user.tokenVersion ?? 0) + 1;
+  await req.user.save();
+  clearAuthCookie(res);
+  return res.json({ ok: true });
+});
+
 export default router;

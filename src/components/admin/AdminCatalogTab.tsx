@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { FolderPlus, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ExternalLink, FolderPlus, Pencil, Plus, Power, Trash2, Upload, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { Category, Product, ProductCustomField, ProductVariant } from '../../types';
 import { formatMoney } from '../../utils/currency';
 
 interface AdminCatalogTabProps {
+  view?: 'products' | 'categories';
   categories: Category[];
   products: Product[];
   onRefresh: () => void;
@@ -21,12 +23,19 @@ const emptyVariant = (): ProductVariant => ({
 });
 
 export const AdminCatalogTab: React.FC<AdminCatalogTabProps> = ({
+  view,
   categories,
   products,
   onRefresh,
 }) => {
   const { lang, notify } = useApp();
-  const [subTab, setSubTab] = useState<'products' | 'categories'>('products');
+  const [internalTab, setInternalTab] = useState<'products' | 'categories'>('products');
+  const activeView = view ?? internalTab;
+
+  // Quick Inline Add Category State
+  const [quickCatName, setQuickCatName] = useState('');
+  const [quickCatTagline, setQuickCatTagline] = useState('');
+  const [addingQuickCat, setAddingQuickCat] = useState(false);
 
   // Category Form Modal State
   const [editingCat, setEditingCat] = useState<Partial<Category> | null>(null);
@@ -154,155 +163,351 @@ export const AdminCatalogTab: React.FC<AdminCatalogTabProps> = ({
     }
   };
 
+  const toggleProductActive = async (prod: Product) => {
+    try {
+      await api.put(`/products/${prod._id}`, { isActive: !prod.isActive });
+      onRefresh();
+      notify(
+        prod.isActive
+          ? lang === 'ar'
+            ? 'تم إخفاء المنتج'
+            : 'Product paused'
+          : lang === 'ar'
+          ? 'تم تفعيل المنتج'
+          : 'Product activated',
+        'success'
+      );
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Toggle failed', 'error');
+    }
+  };
+
+  const handleQuickAddCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const rawName = quickCatName.trim();
+    if (!rawName) return;
+    setAddingQuickCat(true);
+    try {
+      const baseSlug =
+        rawName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || `cat-${Date.now().toString(36)}`;
+      await api.post('/categories', {
+        slug: baseSlug,
+        nameAr: rawName,
+        nameEn: rawName,
+        descriptionAr: quickCatTagline.trim(),
+        descriptionEn: quickCatTagline.trim(),
+        sortOrder: categories.length + 1,
+        isActive: true,
+      });
+      setQuickCatName('');
+      setQuickCatTagline('');
+      onRefresh();
+      notify(lang === 'ar' ? 'تمت إضافة الفئة بنجاح' : 'Category added', 'success');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Failed to add category', 'error');
+    } finally {
+      setAddingQuickCat(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2 rounded-xl bg-[#F4ECDD] p-1">
-          <button
-            type="button"
-            onClick={() => setSubTab('products')}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer ${
-              subTab === 'products' ? 'bg-[#241A12] text-[#FCF9F2]' : 'text-[#6B5848]'
-            }`}
-          >
-            {lang === 'ar' ? `المنتجات (${products.length})` : `Products (${products.length})`}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('categories')}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer ${
-              subTab === 'categories' ? 'bg-[#241A12] text-[#FCF9F2]' : 'text-[#6B5848]'
-            }`}
-          >
-            {lang === 'ar' ? `الفئات (${categories.length})` : `Categories (${categories.length})`}
-          </button>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#241A12]">
+            {activeView === 'products'
+              ? lang === 'ar'
+                ? 'المنتجات وكتالوج المتجر'
+                : 'Products & Store Catalog'
+              : lang === 'ar'
+              ? 'إدارة الفئات'
+              : 'Category Management'}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#6B5848]">
+            {activeView === 'products'
+              ? lang === 'ar'
+                ? 'إدارة الأسعار والأوزان والمخزون وصور GridFS لكل منتج.'
+                : 'Manage bilingual names, EGP/USD pricing, stock variants, and GridFS images.'
+              : lang === 'ar'
+              ? 'تنظيم أقسام العسل والمكسرات والصناديق الظاهرة في المتجر والفلاتر.'
+              : 'Organize honey, nuts, and gift categories shown across the storefront.'}
+          </p>
         </div>
 
-        {subTab === 'products' ? (
-          <button
-            type="button"
-            onClick={openNewProduct}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#241A12] px-4 py-2.5 text-xs font-semibold text-[#FCF9F2] hover:bg-[#9E650D] cursor-pointer"
-          >
-            <Plus className="h-4 w-4 text-[#E5B85C]" />
-            <span>{lang === 'ar' ? 'إضافة منتج جديد' : 'Add Product'}</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={openNewCategory}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#241A12] px-4 py-2.5 text-xs font-semibold text-[#FCF9F2] hover:bg-[#9E650D] cursor-pointer"
-          >
-            <FolderPlus className="h-4 w-4 text-[#E5B85C]" />
-            <span>{lang === 'ar' ? 'إضافة فئة جديدة' : 'Add Category'}</span>
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {!view && (
+            <div className="flex gap-1.5 rounded-xl bg-[#F4ECDD] p-1">
+              <button
+                type="button"
+                onClick={() => setInternalTab('products')}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                  activeView === 'products' ? 'bg-[#241A12] text-[#FCF9F2]' : 'text-[#6B5848]'
+                }`}
+              >
+                {lang === 'ar' ? `المنتجات (${products.length})` : `Products (${products.length})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => setInternalTab('categories')}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                  activeView === 'categories' ? 'bg-[#241A12] text-[#FCF9F2]' : 'text-[#6B5848]'
+                }`}
+              >
+                {lang === 'ar' ? `الفئات (${categories.length})` : `Categories (${categories.length})`}
+              </button>
+            </div>
+          )}
+
+          {activeView === 'products' ? (
+            <button
+              type="button"
+              onClick={openNewProduct}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#241A12] to-[#3B2A1A] px-4 py-2.5 text-xs font-semibold text-[#FCF9F2] hover:from-[#9E650D] hover:to-[#C98A1A] transition-colors cursor-pointer"
+            >
+              <Plus className="h-4 w-4 text-[#F4C451]" />
+              <span>{lang === 'ar' ? 'إضافة منتج جديد' : 'Add New Product'}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={openNewCategory}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#241A12]/15 bg-white px-4 py-2.5 text-xs font-semibold text-[#241A12] hover:border-[#C98A1A] cursor-pointer"
+            >
+              <FolderPlus className="h-4 w-4 text-[#9E650D]" />
+              <span>{lang === 'ar' ? 'نموذج فئة متقدم' : 'Full Category Form'}</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Products List */}
-      {subTab === 'products' ? (
-        <div className="overflow-x-auto rounded-2xl border border-[#241A12]/12 bg-[#FCF9F2]">
-          <table className="w-full text-start text-xs">
-            <thead className="border-b border-[#241A12]/10 bg-[#F4ECDD]/80">
-              <tr>
-                <th className="p-3.5 text-start font-bold">{lang === 'ar' ? 'المنتج' : 'Product'}</th>
-                <th className="p-3.5 text-start font-bold">{lang === 'ar' ? 'الفئة' : 'Category'}</th>
-                <th className="p-3.5 text-start font-bold">{lang === 'ar' ? 'السعر' : 'Price Range'}</th>
-                <th className="p-3.5 text-start font-bold">{lang === 'ar' ? 'المخزون' : 'Stock'}</th>
-                <th className="p-3.5 text-end font-bold">{lang === 'ar' ? 'إجراءات' : 'Actions'}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#241A12]/8">
-              {products.map((prod) => {
-                const totalStock = prod.variants.reduce((s, v) => s + v.stock, 0);
-                const minEgp = Math.min(...prod.variants.map((v) => v.priceEgp));
-                return (
-                  <tr key={prod._id} className="hover:bg-[#F4ECDD]/35">
-                    <td className="p-3.5 flex items-center gap-3">
-                      {prod.images[0] && (
-                        <img
-                          src={prod.images[0]}
-                          alt=""
-                          className="h-10 w-10 rounded-lg object-cover bg-[#F4ECDD]"
-                        />
-                      )}
-                      <div>
-                        <div className="font-bold text-[#241A12]">
-                          {lang === 'ar' ? prod.nameAr : prod.nameEn}
-                        </div>
-                        <div className="text-[11px] text-[#6B5848]">{prod.slug}</div>
+      {/* Compact Visual Products Cards Grid */}
+      {activeView === 'products' ? (
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {products.map((prod) => {
+            const totalStock = prod.variants.reduce((s, v) => s + v.stock, 0);
+            const firstV = prod.variants[0];
+            const minEgp = firstV ? firstV.priceEgp : 0;
+            const minUsd = firstV ? firstV.priceUsd : 0;
+
+            return (
+              <div
+                key={prod._id}
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#241A12]/10 bg-white shadow-2xs transition-colors hover:border-[#C98A1A]/50"
+              >
+                <div>
+                  <div className="relative h-32 w-full bg-[#FCF9F2] border-b border-[#241A12]/8 p-2">
+                    {prod.images[0] ? (
+                      <img
+                        src={prod.images[0]}
+                        alt={lang === 'ar' ? prod.nameAr : prod.nameEn}
+                        loading="lazy"
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-xs text-[#6B5848]">
+                        No Image
                       </div>
-                    </td>
-                    <td className="p-3.5 text-[#6B5848]">{prod.categorySlug}</td>
-                    <td className="p-3.5 font-semibold text-[#9E650D]">
-                      {formatMoney(minEgp, 'EGP', lang)}
-                    </td>
-                    <td className="p-3.5">
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-bold ${
-                          totalStock === 0
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-[#4F6346]/12 text-[#4F6346]'
-                        }`}
-                      >
-                        {totalStock}
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => toggleProductActive(prod)}
+                      className={`absolute top-2 end-2 rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer ${
+                        prod.isActive
+                          ? 'bg-[#4F6346] text-white'
+                          : 'bg-[#241A12]/70 text-[#FCF9F2]'
+                      }`}
+                    >
+                      {prod.isActive
+                        ? lang === 'ar'
+                          ? 'نشط'
+                          : 'Active'
+                        : lang === 'ar'
+                        ? 'مخفي'
+                        : 'Hidden'}
+                    </button>
+                  </div>
+
+                  <div className="p-3.5 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-[10px]">
+                      <span className="font-bold uppercase tracking-wider text-[#9E650D] truncate">
+                        {prod.categorySlug}
                       </span>
-                    </td>
-                    <td className="p-3.5 text-end">
-                      <div className="inline-flex gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setEditingProd(prod)}
-                          className="rounded-lg border border-[#241A12]/15 bg-white p-1.5 hover:border-[#C98A1A] cursor-pointer"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteProduct(prod._id)}
-                          className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 cursor-pointer"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      <span className="font-semibold text-[#241A12] shrink-0">
+                        {formatMoney(minEgp, 'EGP', lang)} / ${minUsd}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-sm font-bold text-[#241A12] line-clamp-1">
+                      {lang === 'ar' ? prod.nameAr : prod.nameEn}
+                    </h3>
+                    <p className="text-[11px] text-[#6B5848] line-clamp-2 leading-snug">
+                      {lang === 'ar' ? prod.shortDescAr : prod.shortDescEn}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-1.5 border-t border-[#241A12]/8 bg-[#FCF9F2]/60 px-3.5 py-2.5">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      totalStock === 0
+                        ? 'bg-red-100 text-red-800'
+                        : 'bg-[#4F6346]/12 text-[#4F6346]'
+                    }`}
+                  >
+                    {lang === 'ar' ? `المخزون: ${totalStock}` : `Stock: ${totalStock}`}
+                  </span>
+
+                  <div className="flex items-center gap-1">
+                    <Link
+                      to={`/product/${prod.slug}`}
+                      target="_blank"
+                      title={lang === 'ar' ? 'عرض بالمتجر' : 'Live View'}
+                      className="rounded-lg border border-[#241A12]/12 bg-white p-1.5 text-[#6B5848] hover:text-[#241A12]"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggleProductActive(prod)}
+                      title={prod.isActive ? 'Hide' : 'Show'}
+                      className="rounded-lg border border-[#241A12]/12 bg-white p-1.5 text-[#9E650D] hover:border-[#C98A1A] cursor-pointer"
+                    >
+                      <Power className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingProd(prod)}
+                      title={lang === 'ar' ? 'تعديل' : 'Edit'}
+                      className="rounded-lg border border-[#241A12]/12 bg-white p-1.5 text-[#241A12] hover:border-[#C98A1A] cursor-pointer"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteProduct(prod._id)}
+                      title={lang === 'ar' ? 'حذف' : 'Delete'}
+                      className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((cat) => (
-            <div
-              key={cat._id}
-              className="rounded-2xl border border-[#241A12]/12 bg-[#FCF9F2] p-4 flex items-center justify-between gap-3"
-            >
-              <div className="min-w-0">
-                <div className="font-bold text-sm text-[#241A12] truncate">
-                  {lang === 'ar' ? cat.nameAr : cat.nameEn}
-                </div>
-                <div className="text-xs text-[#6B5848]">{cat.slug}</div>
-              </div>
-              <div className="flex gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setEditingCat(cat)}
-                  className="rounded-lg border border-[#241A12]/15 bg-white p-1.5 cursor-pointer"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => deleteCategory(cat)}
-                  className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
+        <div className="space-y-5">
+          {/* Quick Inline Add Category Bar */}
+          <form
+            onSubmit={handleQuickAddCategory}
+            className="grid gap-3 sm:grid-cols-12 items-end rounded-2xl border border-[#241A12]/10 bg-white p-4 shadow-2xs"
+          >
+            <div className="sm:col-span-4">
+              <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
+                {lang === 'ar' ? 'اسم الفئة' : 'Category Name'}
+              </label>
+              <input
+                type="text"
+                required
+                value={quickCatName}
+                onChange={(e) => setQuickCatName(e.target.value)}
+                className="w-full rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2 text-xs"
+              />
             </div>
-          ))}
+            <div className="sm:col-span-5">
+              <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
+                {lang === 'ar' ? 'وصف مختصر' : 'Tagline'}
+              </label>
+              <input
+                type="text"
+                value={quickCatTagline}
+                onChange={(e) => setQuickCatTagline(e.target.value)}
+                className="w-full rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <button
+                type="submit"
+                disabled={addingQuickCat}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#241A12] to-[#3B2A1A] px-4 py-2 text-xs font-semibold text-[#FCF9F2] hover:from-[#9E650D] hover:to-[#C98A1A] cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5 text-[#F4C451]" />
+                <span>{addingQuickCat ? '...' : lang === 'ar' ? 'إضافة فئة' : 'Add Category'}</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Category Cards Grid */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((cat) => (
+              <div
+                key={cat._id}
+                className="rounded-2xl border border-[#241A12]/10 bg-white p-5 shadow-2xs flex flex-col justify-between gap-3 hover:border-[#C98A1A]/50 transition-colors"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#F4ECDD] px-2.5 py-0.5 text-[10px] font-semibold text-[#9E650D]">
+                      {cat.slug}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        cat.isActive
+                          ? 'bg-[#4F6346]/12 text-[#4F6346]'
+                          : 'bg-[#241A12]/10 text-[#6B5848]'
+                      }`}
+                    >
+                      {cat.isActive
+                        ? lang === 'ar'
+                          ? 'نشط'
+                          : 'Active'
+                        : lang === 'ar'
+                        ? 'مخفي'
+                        : 'Hidden'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {cat.image && (
+                      <img
+                        src={cat.image}
+                        alt=""
+                        className="h-10 w-10 rounded-full object-contain border border-[#C98A1A]/30 bg-[#FCF9F2] p-0.5 shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="font-display text-base font-bold text-[#241A12] truncate">
+                        {lang === 'ar' ? cat.nameAr : cat.nameEn}
+                      </h3>
+                      <p className="text-xs text-[#6B5848] line-clamp-2">
+                        {lang === 'ar' ? cat.descriptionAr : cat.descriptionEn}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-1.5 border-t border-[#241A12]/8 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setEditingCat(cat)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#241A12]/15 bg-[#FCF9F2] px-2.5 py-1 text-[11px] font-semibold text-[#241A12] hover:border-[#C98A1A] cursor-pointer"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    <span>{lang === 'ar' ? 'تعديل' : 'Edit'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteCategory(cat)}
+                    title={lang === 'ar' ? 'حذف' : 'Delete'}
+                    className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
