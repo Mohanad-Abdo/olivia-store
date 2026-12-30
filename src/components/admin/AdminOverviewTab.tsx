@@ -52,11 +52,31 @@ interface AdminOverviewTabProps {
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
   received: 'bg-amber-50 text-amber-800 border-amber-200',
-  approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  approved: 'bg-sky-50 text-sky-700 border-sky-200',
   preparing: 'bg-sky-50 text-sky-700 border-sky-200',
   ready: 'bg-[#4F6346]/12 text-[#4F6346] border-[#4F6346]/25',
   delivered: 'bg-[#241A12]/8 text-[#241A12] border-[#241A12]/15',
   cancelled: 'bg-red-50 text-red-700 border-red-200',
+};
+
+const getStatusLabel = (status: OrderStatus, lang: 'ar' | 'en') => {
+  const ar: Record<OrderStatus, string> = {
+    received: 'تم استلام الطلب',
+    approved: 'جاري التجهيز',
+    preparing: 'جاري التجهيز',
+    ready: 'جاهز للتوصيل',
+    delivered: 'تم التسليم',
+    cancelled: 'ملغي',
+  };
+  const en: Record<OrderStatus, string> = {
+    received: 'Received',
+    approved: 'Preparing',
+    preparing: 'Preparing',
+    ready: 'Ready',
+    delivered: 'Delivered',
+    cancelled: 'Cancelled',
+  };
+  return (lang === 'ar' ? ar : en)[status] || status;
 };
 
 export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
@@ -188,7 +208,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
         <div className="rounded-2xl border border-[#C98A1A]/35 bg-gradient-to-br from-[#FCF9F2] to-[#F4ECDD]/70 p-5 shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#6B5848]">
-              {lang === 'ar' ? 'إجمالي الإيرادات (EGP)' : 'Total Revenue (EGP)'}
+              {lang === 'ar' ? 'إجمالي الإيرادات (ج.م)' : 'Total Revenue (EGP)'}
             </span>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C98A1A]/20 text-[#9E650D]">
               <DollarSign className="h-4 w-4" />
@@ -367,7 +387,7 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
                         </span>
                         {order.isExpress && (
                           <span className="rounded-full bg-[#C98A1A]/18 border border-[#C98A1A]/35 px-2 py-0.5 text-[10px] font-bold text-[#9E650D]">
-                            Express
+                            {lang === 'ar' ? 'إكسبريس' : 'Express'}
                           </span>
                         )}
                       </div>
@@ -391,11 +411,11 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
                     </td>
                     <td className="px-5 py-3.5 text-end">
                       <span
-                        className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold capitalize ${
+                        className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
                           STATUS_BADGE[order.status] || STATUS_BADGE.received
                         }`}
                       >
-                        {order.status}
+                        {getStatusLabel(order.status, lang)}
                       </span>
                     </td>
                   </tr>

@@ -5,9 +5,10 @@ import { api } from '../../services/api';
 import { Order, OrderStatus } from '../../types';
 import { formatMoney } from '../../utils/currency';
 
-const TIMELINE_STEPS: OrderStatus[] = [
+type ActiveTimelineStep = 'received' | 'preparing' | 'ready' | 'delivered';
+
+const TIMELINE_STEPS: ActiveTimelineStep[] = [
   'received',
-  'approved',
   'preparing',
   'ready',
   'delivered',
@@ -68,7 +69,11 @@ export const TrackOrderPage: React.FC = () => {
       ) : (
         <div className="space-y-6">
           {orders.map((order) => {
-            const currentStepIdx = TIMELINE_STEPS.indexOf(order.status);
+            const normalizedStatus: OrderStatus =
+              order.status === 'approved' ? 'preparing' : order.status;
+            const currentStepIdx = TIMELINE_STEPS.indexOf(
+              normalizedStatus as ActiveTimelineStep
+            );
 
             return (
               <div
@@ -110,14 +115,14 @@ export const TrackOrderPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Live Visual 5-Step Progress Timeline */}
+                {/* Live Visual 4-Step Progress Timeline */}
                 {order.status === 'cancelled' ? (
                   <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-800">
                     {t.track.steps.cancelled}
                   </div>
                 ) : (
                   <div className="relative">
-                    <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       {TIMELINE_STEPS.map((step, idx) => {
                         const completed = idx <= currentStepIdx;
                         const active = idx === currentStepIdx;

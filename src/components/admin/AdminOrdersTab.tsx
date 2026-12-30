@@ -26,7 +26,6 @@ interface AdminOrdersTabProps {
 
 const ORDER_STATUSES: OrderStatus[] = [
   'received',
-  'approved',
   'preparing',
   'ready',
   'delivered',
@@ -35,14 +34,55 @@ const ORDER_STATUSES: OrderStatus[] = [
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
   received: 'bg-amber-50 text-amber-800 border-amber-200',
-  approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  approved: 'bg-sky-50 text-sky-700 border-sky-200',
   preparing: 'bg-sky-50 text-sky-700 border-sky-200',
   ready: 'bg-[#4F6346]/12 text-[#4F6346] border-[#4F6346]/30',
   delivered: 'bg-[#241A12]/10 text-[#241A12] border-[#241A12]/20',
   cancelled: 'bg-red-50 text-red-700 border-red-200',
 };
 
-const ETA_PRESETS = ['6 – 12 Hours', '24 Hours', '48 Hours', '3 Days'];
+const getStatusLabel = (status: OrderStatus, lang: 'ar' | 'en') => {
+  const ar: Record<OrderStatus, string> = {
+    received: 'تم استلام الطلب',
+    approved: 'جاري التجهيز',
+    preparing: 'جاري التجهيز',
+    ready: 'جاهز للتوصيل',
+    delivered: 'تم التسليم',
+    cancelled: 'مرفوض / ملغي',
+  };
+  const en: Record<OrderStatus, string> = {
+    received: 'Received',
+    approved: 'Preparing',
+    preparing: 'Preparing',
+    ready: 'Ready',
+    delivered: 'Delivered',
+    cancelled: 'Rejected / Cancelled',
+  };
+  return (lang === 'ar' ? ar : en)[status] || status;
+};
+
+const getPaymentMethodLabel = (method: string, lang: 'ar' | 'en') => {
+  const ar: Record<string, string> = {
+    vodafone_cash: 'فودافون كاش',
+    ewallet: 'محافظ إلكترونية',
+    instapay: 'إنستا باي',
+    bank_transfer: 'تحويل بنكي محلي',
+    cod: 'الدفع عند الاستلام',
+    intl_bank_transfer: 'تحويل بنكي دولي',
+  };
+  const en: Record<string, string> = {
+    vodafone_cash: 'Vodafone Cash',
+    ewallet: 'Mobile Wallet',
+    instapay: 'InstaPay',
+    bank_transfer: 'Local Bank Transfer',
+    cod: 'Cash on Delivery',
+    intl_bank_transfer: 'International Bank Transfer',
+  };
+  return (lang === 'ar' ? ar : en)[method] || method;
+};
+
+const ETA_PRESETS_AR = ['6 – 12 ساعة', '24 ساعة', '48 ساعة', '3 أيام'];
+const ETA_PRESETS_EN = ['6 – 12 Hours', '24 Hours', '48 Hours', '3 Days'];
 
 export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
   orders,
@@ -93,8 +133,8 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
       template =
         (lang === 'ar' ? tplObj?.orderConfirmedAr : tplObj?.orderConfirmedEn) ||
         (lang === 'ar'
-          ? 'أهلاً {customerName} 🍯\nتم تأكيد طلبك رقم #{orderNumber} من {brandName} بقيمة {total}.\nموعد التوصيل المتوقع: {eta}.'
-          : 'Hello {customerName} 🍯\nYour {brandName} order #{orderNumber} ({total}) has been approved!\nEstimated delivery: {eta}.');
+          ? 'أهلاً {customerName} 🍯\nجاري تجهيز طلبك رقم #{orderNumber} من {brandName} بقيمة {total}.\nموعد التوصيل المتوقع: {eta}.'
+          : 'Hello {customerName} 🍯\nYour {brandName} order #{orderNumber} ({total}) is now being prepared!\nEstimated delivery: {eta}.');
     }
 
     return template
@@ -111,25 +151,31 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
   };
 
   const openOrderModal = (order: Order) => {
+    const fallbackEta = lang === 'ar' ? '24 ساعة' : '24 Hours';
+    const normalizedStatus: OrderStatus = order.status === 'approved' ? 'preparing' : order.status;
     setSelectedOrder(order);
-    setEditStatus(order.status);
-    setEditEta(order.estimatedDelivery || '24 Hours');
+    setEditStatus(normalizedStatus);
+    setEditEta(order.estimatedDelivery || fallbackEta);
     setEditBatchNote(order.batchNote || '');
     setWaPreviewMsg(
-      buildWhatsAppMessage(order, order.status, order.estimatedDelivery || '24 Hours')
+      buildWhatsAppMessage(order, normalizedStatus, order.estimatedDelivery || fallbackEta)
     );
   };
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: orders.length };
     for (const s of ORDER_STATUSES) map[s] = 0;
-    for (const o of orders) map[o.status] = (map[o.status] || 0) + 1;
+    for (const o of orders) {
+      const normalized = o.status === 'approved' ? 'preparing' : o.status;
+      map[normalized] = (map[normalized] || 0) + 1;
+    }
     return map;
   }, [orders]);
 
   // Preserve server Express-first sorting
   const filtered = orders.filter((order) => {
-    if (statusFilter !== 'all' && order.status !== statusFilter) return false;
+    const normalized = order.status === 'approved' ? 'preparing' : order.status;
+    if (statusFilter !== 'all' && normalized !== statusFilter) return false;
     if (expressOnly && !order.isExpress) return false;
     if (search.trim()) {
       const q = search.trim().toLowerCase();
@@ -187,10 +233,9 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
 
   const statusTabs = [
     { key: 'all', labelEn: 'All', labelAr: 'الكل' },
-    { key: 'received', labelEn: 'Pending Payment Verification', labelAr: 'بانتظار التأكيد' },
-    { key: 'approved', labelEn: 'Approved', labelAr: 'مؤكد' },
-    { key: 'preparing', labelEn: 'Preparing', labelAr: 'قيد التجهيز' },
-    { key: 'ready', labelEn: 'Ready', labelAr: 'جاهز' },
+    { key: 'received', labelEn: 'Order Received', labelAr: 'تم استلام الطلب' },
+    { key: 'preparing', labelEn: 'Preparing', labelAr: 'جاري التجهيز' },
+    { key: 'ready', labelEn: 'Ready', labelAr: 'جاهز للتوصيل' },
     { key: 'delivered', labelEn: 'Delivered', labelAr: 'تم التسليم' },
     { key: 'cancelled', labelEn: 'Rejected / Cancelled', labelAr: 'مرفوض / ملغي' },
   ];
@@ -310,7 +355,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                   {order.isExpress && (
                     <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#C98A1A] px-2 py-0.5 text-[10px] font-bold text-[#FCF9F2]">
                       <Zap className="h-2.5 w-2.5" />
-                      Express
+                      {lang === 'ar' ? 'إكسبريس' : 'Express'}
                     </span>
                   )}
                 </td>
@@ -326,19 +371,25 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                   </div>
                 </td>
                 <td className="p-3.5 align-top">
-                  <div className="font-semibold text-[#241A12]">{order.currency}</div>
-                  <div className="text-[11px] text-[#6B5848]">{order.paymentMethod}</div>
+                  <div className="font-semibold text-[#241A12]">
+                    {lang === 'ar' && order.currency === 'EGP'
+                      ? 'ج.م (EGP)'
+                      : order.currency}
+                  </div>
+                  <div className="text-[11px] text-[#6B5848]">
+                    {getPaymentMethodLabel(order.paymentMethod, lang)}
+                  </div>
                 </td>
                 <td className="p-3.5 align-top font-bold text-[#241A12]">
                   {formatMoney(order.total, order.currency, lang)}
                 </td>
                 <td className="p-3.5 align-top">
                   <span
-                    className={`inline-block rounded-full border px-2.5 py-0.5 font-bold capitalize text-[10px] ${
+                    className={`inline-block rounded-full border px-2.5 py-0.5 font-bold text-[10px] ${
                       STATUS_STYLE[order.status] || STATUS_STYLE.received
                     }`}
                   >
-                    {order.status}
+                    {getStatusLabel(order.status, lang)}
                   </span>
                 </td>
                 <td className="p-3.5 align-top text-end">
@@ -370,24 +421,26 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
       {/* Order Review Modal (NO QR features) */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#241A12]/55 p-3 sm:p-5 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-[#C98A1A]/30 bg-[#FCF9F2] p-5 sm:p-7 shadow-2xl space-y-5">
+          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[#C98A1A]/30 bg-[#FCF9F2] shadow-2xl">
             {/* Modal Top Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#241A12]/10 pb-4">
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-[#241A12]/10 bg-[#FCF9F2] px-5 py-4 sm:px-7">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-bold text-[#9E650D]" dir="ltr">
-                    ORDER #{selectedOrder.orderNumber}
+                    {lang === 'ar'
+                      ? `طلب #${selectedOrder.orderNumber}`
+                      : `ORDER #${selectedOrder.orderNumber}`}
                   </span>
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold capitalize ${
+                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
                       STATUS_STYLE[selectedOrder.status]
                     }`}
                   >
-                    {selectedOrder.status}
+                    {getStatusLabel(selectedOrder.status, lang)}
                   </span>
                   {selectedOrder.isExpress && (
                     <span className="rounded-full bg-[#C98A1A] px-2.5 py-0.5 text-[10px] font-bold text-[#FCF9F2]">
-                      Express 6-12h
+                      {lang === 'ar' ? 'إكسبريس 6-12 ساعة' : 'Express 6-12h'}
                     </span>
                   )}
                 </div>
@@ -409,6 +462,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(null)}
+                  aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
                   className="rounded-xl p-1.5 text-[#6B5848] hover:bg-[#F4ECDD] cursor-pointer"
                 >
                   <X className="h-5 w-5" />
@@ -416,264 +470,273 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
               </div>
             </div>
 
-            {/* 2-Column Body */}
-            <div className="grid gap-5 lg:grid-cols-12">
-              {/* Left Column: Customer & Items */}
-              <div className="lg:col-span-6 space-y-4">
-                <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-2 text-xs">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B5848]">
-                    {lang === 'ar' ? 'بيانات العميل والتوصيل' : 'CUSTOMER & SHIPPING DATA'}
-                  </div>
-                  <div className="font-bold text-sm text-[#241A12]">{selectedOrder.customerName}</div>
-                  <div className="text-[#6B5848]" dir="ltr">
-                    WhatsApp: {selectedOrder.customerPhone} • {selectedOrder.customerEmail}
-                  </div>
-                  <div className="border-t border-[#241A12]/8 pt-2 space-y-1 text-[#241A12]">
-                    <div>
-                      <span className="text-[#6B5848]">{lang === 'ar' ? 'المحافظة:' : 'Governorate:'}</span>{' '}
-                      {selectedOrder.shippingAddress.governorate}
-                      {selectedOrder.shippingAddress.city ? ` — ${selectedOrder.shippingAddress.city}` : ''}
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-5 sm:px-7 space-y-5">
+              {/* 2-Column Body */}
+              <div className="grid gap-5 lg:grid-cols-12">
+                {/* Left Column: Customer & Items */}
+                <div className="min-w-0 lg:col-span-6 space-y-4">
+                  <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-2 text-xs">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B5848]">
+                      {lang === 'ar' ? 'بيانات العميل والتوصيل' : 'CUSTOMER & SHIPPING DATA'}
                     </div>
-                    <div>
-                      <span className="text-[#6B5848]">{lang === 'ar' ? 'العنوان:' : 'Street:'}</span>{' '}
-                      {selectedOrder.shippingAddress.street}
+                    <div className="font-bold text-sm text-[#241A12]">{selectedOrder.customerName}</div>
+                    <div className="text-[#6B5848] break-all" dir="ltr">
+                      {lang === 'ar' ? 'واتساب / هاتف:' : 'WhatsApp:'} {selectedOrder.customerPhone} •{' '}
+                      {selectedOrder.customerEmail}
                     </div>
-                    {selectedOrder.shippingAddress.notes && (
-                      <div className="text-[#9E650D] font-medium">
-                        {lang === 'ar' ? 'ملاحظات:' : 'Notes:'} {selectedOrder.shippingAddress.notes}
+                    <div className="border-t border-[#241A12]/8 pt-2 space-y-1 text-[#241A12]">
+                      <div>
+                        <span className="text-[#6B5848]">{lang === 'ar' ? 'المحافظة:' : 'Governorate:'}</span>{' '}
+                        {selectedOrder.shippingAddress.governorate}
+                        {selectedOrder.shippingAddress.city ? ` — ${selectedOrder.shippingAddress.city}` : ''}
+                      </div>
+                      <div>
+                        <span className="text-[#6B5848]">{lang === 'ar' ? 'العنوان:' : 'Street:'}</span>{' '}
+                        {selectedOrder.shippingAddress.street}
+                      </div>
+                      {selectedOrder.shippingAddress.notes && (
+                        <div className="text-[#9E650D] font-medium">
+                          {lang === 'ar' ? 'ملاحظات:' : 'Notes:'} {selectedOrder.shippingAddress.notes}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Items List */}
+                  <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-2.5 text-xs">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B5848]">
+                      {lang === 'ar' ? 'المنتجات المطلوبة' : 'ORDERED ITEMS'}
+                    </div>
+                    {selectedOrder.items.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start justify-between gap-2 border-b last:border-b-0 border-[#241A12]/6 pb-2 last:pb-0"
+                      >
+                        <div>
+                          <div className="font-bold text-[#241A12]">
+                            {lang === 'ar' ? item.nameAr : item.nameEn}
+                          </div>
+                          <div className="text-[11px] text-[#6B5848]">
+                            {lang === 'ar' ? item.variantLabelAr : item.variantLabelEn} × {item.quantity}
+                          </div>
+                          {item.customFieldValues?.map((cf) => (
+                            <div key={cf.fieldId} className="text-[11px] text-[#9E650D]">
+                              {lang === 'ar' ? cf.labelAr : cf.labelEn}: {cf.value}
+                            </div>
+                          ))}
+                        </div>
+                        <span className="font-bold text-[#241A12]">
+                          {formatMoney(item.lineTotal, selectedOrder.currency, lang)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right Column: Payment Proof + ETA + Preparing / Reject */}
+                <div className="min-w-0 lg:col-span-6 space-y-4">
+                  <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-2.5 text-xs">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B5848]">
+                      {lang === 'ar'
+                        ? `إثبات الدفع (${selectedOrder.currency === 'EGP' ? 'ج.م' : selectedOrder.currency})`
+                        : `PAYMENT PROOF (${selectedOrder.currency})`}
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span>
+                        {lang === 'ar' ? 'وسيلة الدفع:' : 'Method:'}{' '}
+                        <strong>{getPaymentMethodLabel(selectedOrder.paymentMethod, lang)}</strong>
+                      </span>
+                      <span className="font-bold text-[#9E650D]">
+                        {formatMoney(selectedOrder.total, selectedOrder.currency, lang)}
+                      </span>
+                    </div>
+                    {selectedOrder.paymentReference && (
+                      <div className="text-[11px] text-[#6B5848]">
+                        {lang === 'ar' ? 'رقم المرجع / التحويل:' : 'Ref:'}{' '}
+                        <span className="font-mono" dir="ltr">
+                          {selectedOrder.paymentReference}
+                        </span>
+                      </div>
+                    )}
+
+                    {selectedOrder.paymentProofUrl ? (
+                      <div className="space-y-2 pt-1">
+                        <a
+                          href={selectedOrder.paymentProofUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block overflow-hidden rounded-xl border border-[#241A12]/12 bg-[#FCF9F2]"
+                        >
+                          <img
+                            src={selectedOrder.paymentProofUrl}
+                            alt={lang === 'ar' ? 'إيصال الدفع' : 'Payment proof'}
+                            className="max-h-48 w-full object-contain"
+                          />
+                        </a>
+                        <a
+                          href={selectedOrder.paymentProofUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9E650D] hover:underline"
+                        >
+                          <span>{lang === 'ar' ? 'فتح الصورة بالحجم الكامل' : 'Open Full Screenshot'}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    ) : (
+                      <div className="rounded-xl bg-[#F4ECDD]/60 px-3 py-2.5 text-[11px] text-[#6B5848]">
+                        {lang === 'ar'
+                          ? 'لا يوجد إيصال مرفق (دفع عند الاستلام أو بدون صورة).'
+                          : 'No screenshot attached (COD or pending upload).'}
                       </div>
                     )}
                   </div>
-                </div>
 
-                {/* Items List */}
-                <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-2.5 text-xs">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B5848]">
-                    {lang === 'ar' ? 'المنتجات المطلوبة' : 'ORDERED ITEMS'}
-                  </div>
-                  {selectedOrder.items.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start justify-between gap-2 border-b last:border-b-0 border-[#241A12]/6 pb-2 last:pb-0"
-                    >
-                      <div>
-                        <div className="font-bold text-[#241A12]">
-                          {lang === 'ar' ? item.nameAr : item.nameEn}
-                        </div>
-                        <div className="text-[11px] text-[#6B5848]">
-                          {lang === 'ar' ? item.variantLabelAr : item.variantLabelEn} × {item.quantity}
-                        </div>
-                        {item.customFieldValues?.map((cf) => (
-                          <div key={cf.fieldId} className="text-[11px] text-[#9E650D]">
-                            {lang === 'ar' ? cf.labelAr : cf.labelEn}: {cf.value}
-                          </div>
-                        ))}
-                      </div>
-                      <span className="font-bold text-[#241A12]">
-                        {formatMoney(item.lineTotal, selectedOrder.currency, lang)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right Column: Payment Proof + ETA + Approve / Reject */}
-              <div className="lg:col-span-6 space-y-4">
-                <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-2.5 text-xs">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B5848]">
-                    {lang === 'ar'
-                      ? `إثبات الدفع (${selectedOrder.currency})`
-                      : `PAYMENT PROOF (${selectedOrder.currency})`}
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>
-                      {lang === 'ar' ? 'الوسيلة:' : 'Method:'}{' '}
-                      <strong>{selectedOrder.paymentMethod}</strong>
-                    </span>
-                    <span className="font-bold text-[#9E650D]">
-                      {formatMoney(selectedOrder.total, selectedOrder.currency, lang)}
-                    </span>
-                  </div>
-                  {selectedOrder.paymentReference && (
-                    <div className="text-[11px] text-[#6B5848]">
-                      Ref: <span className="font-mono">{selectedOrder.paymentReference}</span>
-                    </div>
-                  )}
-
-                  {selectedOrder.paymentProofUrl ? (
-                    <div className="space-y-2 pt-1">
-                      <a
-                        href={selectedOrder.paymentProofUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block overflow-hidden rounded-xl border border-[#241A12]/12 bg-[#FCF9F2]"
-                      >
-                        <img
-                          src={selectedOrder.paymentProofUrl}
-                          alt="Payment proof"
-                          className="max-h-48 w-full object-contain"
-                        />
-                      </a>
-                      <a
-                        href={selectedOrder.paymentProofUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9E650D] hover:underline"
-                      >
-                        <span>{lang === 'ar' ? 'فتح الصورة بالحجم الكامل' : 'Open Full Screenshot'}</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl bg-[#F4ECDD]/60 px-3 py-2.5 text-[11px] text-[#6B5848]">
-                      {lang === 'ar'
-                        ? 'لا يوجد إيصال مرفق (دفع عند الاستلام أو بدون صورة).'
-                        : 'No screenshot attached (COD or pending upload).'}
-                    </div>
-                  )}
-                </div>
-
-                {/* Estimated Delivery Time Presets + Actions */}
-                <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-3 text-xs">
-                  <label className="block font-bold text-[#241A12]">
-                    {lang === 'ar' ? 'تحديد موعد التوصيل المتوقع' : 'Set Estimated Delivery Time'}
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {ETA_PRESETS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setEditEta(preset)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                          editEta === preset
-                            ? 'bg-[#241A12] text-[#FCF9F2]'
-                            : 'border border-[#241A12]/15 bg-[#FCF9F2] text-[#6B5848] hover:border-[#C98A1A]'
-                        }`}
-                      >
-                        {preset}
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    type="text"
-                    value={editEta}
-                    onChange={(e) => setEditEta(e.target.value)}
-                    className="w-full rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2 text-xs"
-                  />
-
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => persistOrderUpdate('approved')}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#4F6346] px-3 py-2.5 text-xs font-semibold text-white hover:opacity-95 cursor-pointer"
-                    >
-                      <CheckCircle2 className="h-4 w-4" />
-                      <span>
-                        {lang === 'ar' ? 'موافقة وتجهيز واتساب' : 'Approve & Prepare WhatsApp'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => persistOrderUpdate('cancelled')}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
-                    >
-                      <XCircle className="h-4 w-4" />
-                      <span>{lang === 'ar' ? 'رفض / إلغاء' : 'Reject'}</span>
-                    </button>
-                  </div>
-
-                  {/* Status selector & Quick Ready / Delivered */}
-                  <div className="flex flex-wrap items-center gap-2 border-t border-[#241A12]/8 pt-3">
-                    <select
-                      value={editStatus}
-                      onChange={(e) => setEditStatus(e.target.value as OrderStatus)}
-                      aria-label="Order status"
-                      className="flex-1 rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2 text-xs font-semibold"
-                    >
-                      {ORDER_STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
+                  {/* Estimated Delivery Time Presets + Actions */}
+                  <div className="rounded-2xl border border-[#241A12]/10 bg-white p-4 space-y-3 text-xs">
+                    <label className="block font-bold text-[#241A12]">
+                      {lang === 'ar' ? 'تحديد موعد التوصيل المتوقع' : 'Set Estimated Delivery Time'}
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(lang === 'ar' ? ETA_PRESETS_AR : ETA_PRESETS_EN).map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setEditEta(preset)}
+                          className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                            editEta === preset
+                              ? 'bg-[#241A12] text-[#FCF9F2]'
+                              : 'border border-[#241A12]/15 bg-[#FCF9F2] text-[#6B5848] hover:border-[#C98A1A]'
+                          }`}
+                        >
+                          {preset}
+                        </button>
                       ))}
-                    </select>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => persistOrderUpdate(editStatus)}
-                      className="rounded-xl bg-gradient-to-r from-[#B87308] to-[#DF961C] px-4 py-2 text-xs font-semibold text-[#FCF9F2] cursor-pointer"
-                    >
-                      {lang === 'ar' ? 'حفظ الحالة' : 'Save Status'}
-                    </button>
-                  </div>
+                    </div>
+                    <input
+                      type="text"
+                      value={editEta}
+                      onChange={(e) => setEditEta(e.target.value)}
+                      className="w-full rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2 text-xs"
+                    />
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => persistOrderUpdate('ready')}
-                      className="rounded-xl border border-[#C98A1A]/40 bg-[#F4ECDD]/70 py-2 text-xs font-semibold text-[#9E650D] hover:bg-[#C98A1A] hover:text-[#FCF9F2] transition-colors cursor-pointer"
-                    >
-                      {lang === 'ar' ? 'تحديد كـ جاهز' : 'Mark Ready'}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => persistOrderUpdate('delivered')}
-                      className="rounded-xl border border-[#241A12]/15 bg-[#241A12] py-2 text-xs font-semibold text-[#FCF9F2] hover:bg-[#4F6346] transition-colors cursor-pointer"
-                    >
-                      {lang === 'ar' ? 'تحديد كـ تم التسليم' : 'Mark Delivered'}
-                    </button>
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => persistOrderUpdate('preparing')}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#4F6346] px-3 py-2.5 text-xs font-semibold text-white hover:opacity-95 cursor-pointer"
+                      >
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                        <span>
+                          {lang === 'ar'
+                            ? 'بدء التجهيز وتجهيز واتساب'
+                            : 'Start Preparing & WhatsApp'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => persistOrderUpdate('cancelled')}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+                      >
+                        <XCircle className="h-4 w-4 shrink-0" />
+                        <span>{lang === 'ar' ? 'رفض / إلغاء' : 'Reject'}</span>
+                      </button>
+                    </div>
+
+                    {/* Status selector & Quick Ready / Delivered */}
+                    <div className="flex flex-wrap items-center gap-2 border-t border-[#241A12]/8 pt-3">
+                      <select
+                        value={editStatus}
+                        onChange={(e) => setEditStatus(e.target.value as OrderStatus)}
+                        aria-label={lang === 'ar' ? 'حالة الطلب' : 'Order status'}
+                        className="flex-1 rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2 text-xs font-semibold"
+                      >
+                        {ORDER_STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {getStatusLabel(s, lang)}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => persistOrderUpdate(editStatus)}
+                        className="rounded-xl bg-gradient-to-r from-[#B87308] to-[#DF961C] px-4 py-2 text-xs font-semibold text-[#FCF9F2] cursor-pointer"
+                      >
+                        {lang === 'ar' ? 'حفظ الحالة' : 'Save Status'}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => persistOrderUpdate('ready')}
+                        className="rounded-xl border border-[#C98A1A]/40 bg-[#F4ECDD]/70 py-2 text-xs font-semibold text-[#9E650D] hover:bg-[#C98A1A] hover:text-[#FCF9F2] transition-colors cursor-pointer"
+                      >
+                        {lang === 'ar' ? 'تحديد كـ جاهز' : 'Mark Ready'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => persistOrderUpdate('delivered')}
+                        className="rounded-xl border border-[#241A12]/15 bg-[#241A12] py-2 text-xs font-semibold text-[#FCF9F2] hover:bg-[#4F6346] transition-colors cursor-pointer"
+                      >
+                        {lang === 'ar' ? 'تحديد كـ تم التسليم' : 'Mark Delivered'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Bottom WhatsApp Message Ready Card (NO QR code) */}
-            <div className="rounded-2xl border border-[#25D366]/35 bg-[#F2FBF5] p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#15803D]">
-                  <MessageCircle className="h-4 w-4" />
-                  <span>
-                    {lang === 'ar'
-                      ? 'رسالة الواتساب جاهزة للإرسال للعميل'
-                      : 'WhatsApp Customer Message Ready'}
+              {/* Bottom WhatsApp Message Ready Card (NO QR code) */}
+              <div className="rounded-2xl border border-[#25D366]/35 bg-[#F2FBF5] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#15803D]">
+                    <MessageCircle className="h-4 w-4" />
+                    <span>
+                      {lang === 'ar'
+                        ? 'رسالة الواتساب جاهزة للإرسال للعميل'
+                        : 'WhatsApp Customer Message Ready'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#15803D]">
+                    {lang === 'ar' ? 'إرسال بنقرة واحدة' : '1-Click WhatsApp Send'}
                   </span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#15803D]">
-                  {lang === 'ar' ? 'إرسال بنقرة واحدة' : '1-Click WhatsApp Send'}
-                </span>
-              </div>
 
-              <textarea
-                rows={4}
-                value={waPreviewMsg}
-                onChange={(e) => setWaPreviewMsg(e.target.value)}
-                className="w-full rounded-xl border border-[#25D366]/30 bg-white p-3 text-xs text-[#241A12] leading-relaxed"
-              />
+                <textarea
+                  rows={4}
+                  value={waPreviewMsg}
+                  onChange={(e) => setWaPreviewMsg(e.target.value)}
+                  className="w-full rounded-xl border border-[#25D366]/30 bg-white p-3 text-xs text-[#241A12] leading-relaxed"
+                />
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => openWhatsAppWithText(selectedOrder.customerPhone, waPreviewMsg)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#15803D] cursor-pointer"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>{lang === 'ar' ? 'إرسال عبر واتساب الآن' : 'Send via WhatsApp Now'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(waPreviewMsg).catch(() => {});
-                    notify(lang === 'ar' ? 'تم نسخ الرسالة' : 'Message copied', 'success');
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#241A12]/15 bg-white px-4 py-2.5 text-xs font-semibold text-[#241A12] hover:border-[#C98A1A] cursor-pointer"
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>{lang === 'ar' ? 'نسخ الرسالة' : 'Copy Message'}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => openWhatsAppWithText(selectedOrder.customerPhone, waPreviewMsg)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#15803D] cursor-pointer"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>{lang === 'ar' ? 'إرسال عبر واتساب الآن' : 'Send via WhatsApp Now'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(waPreviewMsg).catch(() => {});
+                      notify(lang === 'ar' ? 'تم نسخ الرسالة' : 'Message copied', 'success');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#241A12]/15 bg-white px-4 py-2.5 text-xs font-semibold text-[#241A12] hover:border-[#C98A1A] cursor-pointer"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>{lang === 'ar' ? 'نسخ الرسالة' : 'Copy Message'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

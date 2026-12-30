@@ -230,7 +230,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
 
         <div className="grid gap-4 sm:grid-cols-3 text-xs">
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Bank Name</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'اسم البنك' : 'Bank Name'}
+            </label>
             <input
               type="text"
               value={form.payments.intlBank.bankName}
@@ -247,7 +249,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Account Holder Name</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'اسم صاحب الحساب' : 'Account Holder Name'}
+            </label>
             <input
               type="text"
               value={form.payments.intlBank.accountName}
@@ -264,7 +268,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">IBAN</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'رقم الآيبان (IBAN)' : 'IBAN'}
+            </label>
             <input
               type="text"
               dir="ltr"
@@ -282,7 +288,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">SWIFT / BIC Code</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'رمز السويفت (SWIFT / BIC)' : 'SWIFT / BIC Code'}
+            </label>
             <input
               type="text"
               dir="ltr"
@@ -300,7 +308,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Bank Country</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'دولة البنك' : 'Bank Country'}
+            </label>
             <input
               type="text"
               value={form.payments.intlBank.bankCountry || 'Egypt'}
@@ -317,9 +327,12 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Account Currency</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'عملة الحساب' : 'Account Currency'}
+            </label>
             <input
               type="text"
+              dir="ltr"
               value={form.payments.intlBank.accountCurrency || 'USD'}
               onChange={(e) =>
                 setForm({
@@ -336,10 +349,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           <div className="sm:col-span-3 grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block font-semibold text-[#6B5848] mb-1">
-                Transfer Instructions (English)
+                {lang === 'ar' ? 'تعليمات التحويل (إنجليزي)' : 'Transfer Instructions (English)'}
               </label>
               <textarea
                 rows={2}
+                dir="ltr"
                 value={form.payments.intlBank.instructionsEn}
                 onChange={(e) =>
                   setForm({
@@ -355,7 +369,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </div>
             <div>
               <label className="block font-semibold text-[#6B5848] mb-1">
-                Transfer Instructions (Arabic)
+                {lang === 'ar' ? 'تعليمات التحويل (عربي)' : 'Transfer Instructions (Arabic)'}
               </label>
               <textarea
                 rows={2}
@@ -413,7 +427,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           {/* Vodafone Cash */}
           <div className="rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-sm text-[#241A12]">Vodafone Cash</span>
+              <span className="font-bold text-sm text-[#241A12]">
+                {lang === 'ar' ? 'فودافون كاش' : 'Vodafone Cash'}
+              </span>
               <label className="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
                 <input
                   type="checkbox"
@@ -434,7 +450,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
-                Account Number / Address
+                {lang === 'ar' ? 'رقم المحفظة / الحساب' : 'Account Number / Address'}
               </label>
               <input
                 type="text"
@@ -454,7 +470,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
-                Account Holder
+                {lang === 'ar' ? 'اسم صاحب الحساب' : 'Account Holder'}
               </label>
               <input
                 type="text"
@@ -476,7 +492,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           {/* InstaPay Egypt */}
           <div className="rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-sm text-[#241A12]">InstaPay Egypt</span>
+              <span className="font-bold text-sm text-[#241A12]">
+                {lang === 'ar' ? 'إنستا باي مصر (InstaPay)' : 'InstaPay Egypt'}
+              </span>
               <label className="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
                 <input
                   type="checkbox"
@@ -497,7 +515,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
-                InstaPay Handle / Phone
+                {lang === 'ar' ? 'عنوان / رقم إنستا باي' : 'InstaPay Handle / Phone'}
               </label>
               <input
                 type="text"
@@ -517,7 +535,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
-                Account Holder
+                {lang === 'ar' ? 'اسم صاحب الحساب' : 'Account Holder'}
               </label>
               <input
                 type="text"
@@ -540,7 +558,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           <div className="rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-bold text-sm text-[#241A12]">
-                Etisalat / Orange / WE Cash Wallet
+                {lang === 'ar'
+                  ? 'محافظ اتصالات / أورنج / WE كاش'
+                  : 'Etisalat / Orange / WE Cash Wallet'}
               </span>
               <label className="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
                 <input
@@ -562,7 +582,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
-                Account Number / Address
+                {lang === 'ar' ? 'رقم المحفظة / الحساب' : 'Account Number / Address'}
               </label>
               <input
                 type="text"
@@ -582,7 +602,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
-                Account Holder
+                {lang === 'ar' ? 'اسم صاحب الحساب' : 'Account Holder'}
               </label>
               <input
                 type="text"
@@ -605,7 +625,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           <div className="rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/70 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-bold text-sm text-[#241A12]">
-                Local Bank Transfer (EGP)
+                {lang === 'ar' ? 'التحويل البنكي المحلي (ج.م)' : 'Local Bank Transfer (EGP)'}
               </span>
               <label className="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
                 <input
@@ -628,7 +648,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
-                  Account Number
+                  {lang === 'ar' ? 'رقم الحساب' : 'Account Number'}
                 </label>
                 <input
                   type="text"
@@ -647,7 +667,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">IBAN</label>
+                <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
+                  {lang === 'ar' ? 'رقم الآيبان (IBAN)' : 'IBAN'}
+                </label>
                 <input
                   type="text"
                   dir="ltr"
@@ -667,7 +689,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-[#6B5848] mb-1">
-                Account Holder
+                {lang === 'ar' ? 'اسم صاحب الحساب' : 'Account Holder'}
               </label>
               <input
                 type="text"
@@ -701,9 +723,12 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
 
         <div className="grid gap-4 sm:grid-cols-3 text-xs">
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Brand Name (EN)</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'اسم المتجر (إنجليزي)' : 'Brand Name (EN)'}
+            </label>
             <input
               type="text"
+              dir="ltr"
               value={form.brandNameEn}
               onChange={(e) => setForm({ ...form, brandNameEn: e.target.value })}
               className="w-full rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2"
@@ -711,7 +736,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           </div>
           <div>
             <label className="block font-semibold text-[#6B5848] mb-1">
-              Reference Rate (EGP per 1 USD)
+              {lang === 'ar'
+                ? 'سعر الصرف المرجعي (جنيه لكل 1 دولار)'
+                : 'Reference Rate (EGP per 1 USD)'}
             </label>
             <input
               type="number"
@@ -723,7 +750,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Support WhatsApp</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'رقم واتساب الدعم' : 'Support WhatsApp'}
+            </label>
             <input
               type="text"
               dir="ltr"
@@ -733,18 +762,24 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Support Email</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'البريد الإلكتروني للدعم' : 'Support Email'}
+            </label>
             <input
               type="email"
+              dir="ltr"
               value={form.supportEmail}
               onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
               className="w-full rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2"
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Facebook URL</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'رابط صفحة فيسبوك' : 'Facebook URL'}
+            </label>
             <input
               type="url"
+              dir="ltr"
               value={form.facebookUrl}
               onChange={(e) => setForm({ ...form, facebookUrl: e.target.value })}
               className="w-full rounded-xl border border-[#241A12]/15 bg-[#FCF9F2] px-3 py-2"
@@ -752,7 +787,7 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           </div>
           <div>
             <label className="block font-semibold text-[#6B5848] mb-1">
-              International Shipping (USD)
+              {lang === 'ar' ? 'تكلفة الشحن الدولي ($)' : 'International Shipping (USD)'}
             </label>
             <input
               type="number"
@@ -802,7 +837,15 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
               }
               className="accent-[#4F6346]"
             />
-            <span>{tgEnabled ? (lang === 'ar' ? 'التنبيهات مفعّلة' : 'Alerts Enabled') : 'Enabled'}</span>
+            <span>
+              {tgEnabled
+                ? lang === 'ar'
+                  ? 'التنبيهات مفعّلة'
+                  : 'Alerts Enabled'
+                : lang === 'ar'
+                ? 'تفعيل التنبيهات'
+                : 'Enable Alerts'}
+            </span>
           </label>
         </div>
 
@@ -810,13 +853,23 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
           <div className="font-bold text-[#241A12]">
             {lang === 'ar' ? 'إعداد سريع في دقيقتين:' : 'Quick 2-Minute Setup:'}
           </div>
-          <div>1. Open @BotFather in Telegram, send /newbot, and paste the Bot Token below.</div>
-          <div>2. Open your new bot in Telegram, press Start, then click Detect My Chat ID.</div>
+          <div>
+            {lang === 'ar'
+              ? '1. افتح @BotFather في تليجرام وأرسل /newbot ثم انسخ التوكن والصقه بالأسفل.'
+              : '1. Open @BotFather in Telegram, send /newbot, and paste the Bot Token below.'}
+          </div>
+          <div>
+            {lang === 'ar'
+              ? '2. افتح البوت الجديد واضغط Start ثم اضغط زر اكتشاف Chat ID تلقائياً.'
+              : '2. Open your new bot in Telegram, press Start, then click Detect My Chat ID.'}
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 text-xs">
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Telegram Bot Token</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'توكن بوت تليجرام (Bot Token)' : 'Telegram Bot Token'}
+            </label>
             <input
               type="text"
               dir="ltr"
@@ -835,7 +888,9 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#6B5848] mb-1">Telegram Chat ID</label>
+            <label className="block font-semibold text-[#6B5848] mb-1">
+              {lang === 'ar' ? 'معرّف المحادثة (Chat ID)' : 'Telegram Chat ID'}
+            </label>
             <input
               type="text"
               dir="ltr"
@@ -977,9 +1032,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
         <div className="grid gap-4 md:grid-cols-2 text-xs">
           <div className="rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/60 p-4 space-y-2">
             <div className="flex items-center justify-between font-bold text-[#241A12]">
-              <span>Order Approved (AR / EN)</span>
-              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] text-emerald-700">
-                Approved
+              <span>
+                {lang === 'ar' ? 'الطلب قيد التجهيز' : 'Order Preparing (AR / EN)'}
+              </span>
+              <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] text-sky-700">
+                {lang === 'ar' ? 'جاري التجهيز' : 'Preparing'}
               </span>
             </div>
             <textarea
@@ -1000,9 +1057,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
 
           <div className="rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/60 p-4 space-y-2">
             <div className="flex items-center justify-between font-bold text-[#241A12]">
-              <span>Order Ready (AR / EN)</span>
+              <span>
+                {lang === 'ar' ? 'الطلب جاهز للتوصيل' : 'Order Ready (AR / EN)'}
+              </span>
               <span className="rounded-full bg-[#4F6346]/15 px-2 py-0.5 text-[10px] text-[#4F6346]">
-                Ready
+                {lang === 'ar' ? 'جاهز' : 'Ready'}
               </span>
             </div>
             <textarea
@@ -1023,9 +1082,13 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
 
           <div className="rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/60 p-4 space-y-2">
             <div className="flex items-center justify-between font-bold text-[#241A12]">
-              <span>Payment Verification Issue (AR / EN)</span>
+              <span>
+                {lang === 'ar'
+                  ? 'مشكلة في تأكيد الدفع'
+                  : 'Payment Verification Issue (AR / EN)'}
+              </span>
               <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] text-red-700">
-                Rejected
+                {lang === 'ar' ? 'مرفوض' : 'Rejected'}
               </span>
             </div>
             <textarea
@@ -1046,9 +1109,11 @@ export const AdminSettingsTab: React.FC<AdminSettingsTabProps> = ({
 
           <div className="rounded-2xl border border-[#241A12]/10 bg-[#FCF9F2]/60 p-4 space-y-2">
             <div className="flex items-center justify-between font-bold text-[#241A12]">
-              <span>Order Delivered (AR / EN)</span>
+              <span>
+                {lang === 'ar' ? 'تم تسليم الطلب' : 'Order Delivered (AR / EN)'}
+              </span>
               <span className="rounded-full bg-[#241A12]/10 px-2 py-0.5 text-[10px] text-[#241A12]">
-                Delivered
+                {lang === 'ar' ? 'تم التسليم' : 'Delivered'}
               </span>
             </div>
             <textarea

@@ -219,10 +219,26 @@ export const AdminDiscountsTab: React.FC<AdminDiscountsTabProps> = ({
                 </td>
                 <td className="p-3.5 font-bold text-[#9E650D]">
                   {d.type === 'percentage'
-                    ? `${d.percentageValue}% OFF`
+                    ? lang === 'ar'
+                      ? `خصم ${d.percentageValue}%`
+                      : `${d.percentageValue}% OFF`
+                    : lang === 'ar'
+                    ? `خصم ${d.valueEgp} ج.م / $${d.valueUsd}`
                     : `${d.valueEgp} EGP / $${d.valueUsd} OFF`}
                 </td>
-                <td className="p-3.5 capitalize text-[#6B5848]">{d.scope}</td>
+                <td className="p-3.5 text-[#6B5848]">
+                  {d.scope === 'storewide'
+                    ? lang === 'ar'
+                      ? 'كل المتجر'
+                      : 'Storewide'
+                    : d.scope === 'category'
+                    ? lang === 'ar'
+                      ? 'فئات محددة'
+                      : 'Categories'
+                    : lang === 'ar'
+                    ? 'منتجات محددة'
+                    : 'Products'}
+                </td>
                 <td className="p-3.5">
                   <span className="inline-flex items-center gap-1 rounded-full border border-[#C98A1A]/35 bg-[#FCF9F2] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#241A12]">
                     <Tag className="h-3 w-3 text-[#C98A1A]" />
@@ -288,247 +304,302 @@ export const AdminDiscountsTab: React.FC<AdminDiscountsTabProps> = ({
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#241A12]/55 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#241A12]/55 p-3 sm:p-5 backdrop-blur-xs">
           <form
             onSubmit={handleSave}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#FCF9F2] p-6 shadow-2xl space-y-4"
+            className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#C98A1A]/25 bg-[#FCF9F2] shadow-2xl"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold">
-                {editing._id ? 'Edit Discount' : 'New Discount / Coupon'}
+            <div className="shrink-0 flex items-center justify-between border-b border-[#241A12]/10 bg-[#FCF9F2] px-5 py-4 sm:px-6">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-[#241A12]">
+                {editing._id
+                  ? lang === 'ar'
+                    ? 'تعديل العرض / الكوبون'
+                    : 'Edit Discount'
+                  : lang === 'ar'
+                  ? 'إضافة عرض / كوبون جديد'
+                  : 'New Discount / Coupon'}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="p-1.5 cursor-pointer"
+                aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
+                className="rounded-xl p-1.5 text-[#6B5848] hover:bg-[#F4ECDD] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold mb-1">Name (AR) *</label>
-                <input
-                  type="text"
-                  required
-                  value={editing.nameAr || ''}
-                  onChange={(e) => setEditing({ ...editing, nameAr: e.target.value })}
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Name (EN) *</label>
-                <input
-                  type="text"
-                  required
-                  value={editing.nameEn || ''}
-                  onChange={(e) => setEditing({ ...editing, nameEn: e.target.value })}
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">
-                  Coupon Code (leave blank for automatic)
-                </label>
-                <input
-                  type="text"
-                  value={editing.code || ''}
-                  onChange={(e) => setEditing({ ...editing, code: e.target.value })}
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs uppercase"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Type</label>
-                <select
-                  value={editing.type || 'percentage'}
-                  onChange={(e) =>
-                    setEditing({
-                      ...editing,
-                      type: e.target.value as 'percentage' | 'fixed',
-                    })
-                  }
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                >
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="fixed">Fixed Amount</option>
-                </select>
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-5 sm:px-6 space-y-4">
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'اسم العرض (عربي) *' : 'Name (AR) *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editing.nameAr || ''}
+                    onChange={(e) => setEditing({ ...editing, nameAr: e.target.value })}
+                    className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'اسم العرض (إنجليزي) *' : 'Name (EN) *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    dir="ltr"
+                    value={editing.nameEn || ''}
+                    onChange={(e) => setEditing({ ...editing, nameEn: e.target.value })}
+                    className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar'
+                      ? 'كود الكوبون (اتركه فارغاً للتطبيق التلقائي)'
+                      : 'Coupon Code (leave blank for automatic)'}
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={editing.code || ''}
+                    onChange={(e) => setEditing({ ...editing, code: e.target.value })}
+                    className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs uppercase"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'نوع الخصم' : 'Type'}
+                  </label>
+                  <select
+                    value={editing.type || 'percentage'}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        type: e.target.value as 'percentage' | 'fixed',
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                  >
+                    <option value="percentage">
+                      {lang === 'ar' ? 'نسبة مئوية (%)' : 'Percentage (%)'}
+                    </option>
+                    <option value="fixed">
+                      {lang === 'ar' ? 'مبلغ ثابت' : 'Fixed Amount'}
+                    </option>
+                  </select>
+                </div>
+
+                {editing.type === 'percentage' ? (
+                  <div className="min-w-0">
+                    <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                      {lang === 'ar' ? 'نسبة الخصم (%)' : 'Percentage (%)'}
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={editing.percentageValue ?? 10}
+                      onChange={(e) =>
+                        setEditing({ ...editing, percentageValue: Number(e.target.value) })
+                      }
+                      className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <div className="min-w-0">
+                      <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                        {lang === 'ar' ? 'قيمة الخصم (ج.م)' : 'Fixed EGP'}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={editing.valueEgp ?? 0}
+                        onChange={(e) =>
+                          setEditing({ ...editing, valueEgp: Number(e.target.value) })
+                        }
+                        className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                        {lang === 'ar' ? 'قيمة الخصم ($)' : 'Fixed USD'}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={editing.valueUsd ?? 0}
+                        onChange={(e) =>
+                          setEditing({ ...editing, valueUsd: Number(e.target.value) })
+                        }
+                        className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                      />
+                    </div>
+                  </>
+                )}
+
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'نطاق الخصم' : 'Scope'}
+                  </label>
+                  <select
+                    value={editing.scope || 'storewide'}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        scope: e.target.value as 'storewide' | 'category' | 'product',
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                  >
+                    <option value="storewide">
+                      {lang === 'ar' ? 'على كل المتجر' : 'Storewide'}
+                    </option>
+                    <option value="category">
+                      {lang === 'ar' ? 'على فئات محددة' : 'Specific Categories'}
+                    </option>
+                    <option value="product">
+                      {lang === 'ar' ? 'على منتجات محددة' : 'Specific Products'}
+                    </option>
+                  </select>
+                </div>
               </div>
 
-              {editing.type === 'percentage' ? (
+              {editing.scope === 'category' && (
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Percentage (%)</label>
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'الفئات المستهدفة' : 'Target Categories'}
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map((cat) => {
+                      const checked = editing.targetCategoryIds?.includes(cat._id);
+                      return (
+                        <label
+                          key={cat._id}
+                          className="inline-flex items-center gap-1.5 text-xs bg-white px-2.5 py-1 rounded-lg border border-[#241A12]/15 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={Boolean(checked)}
+                            onChange={(e) => {
+                              const current = editing.targetCategoryIds || [];
+                              setEditing({
+                                ...editing,
+                                targetCategoryIds: e.target.checked
+                                  ? [...current, cat._id]
+                                  : current.filter((id) => id !== cat._id),
+                              });
+                            }}
+                          />
+                          <span>{lang === 'ar' ? cat.nameAr : cat.nameEn}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {editing.scope === 'product' && (
+                <div>
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'المنتجات المستهدفة' : 'Target Products'}
+                  </label>
+                  <div className="max-h-36 overflow-y-auto flex flex-wrap gap-2 border border-[#241A12]/10 rounded-xl p-2.5 bg-white">
+                    {products.map((prod) => {
+                      const checked = editing.targetProductIds?.includes(prod._id);
+                      return (
+                        <label key={prod._id} className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(checked)}
+                            onChange={(e) => {
+                              const current = editing.targetProductIds || [];
+                              setEditing({
+                                ...editing,
+                                targetProductIds: e.target.checked
+                                  ? [...current, prod._id]
+                                  : current.filter((id) => id !== prod._id),
+                              });
+                            }}
+                          />
+                          <span>{lang === 'ar' ? prod.nameAr : prod.nameEn}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'الحد الأدنى للطلب (ج.م)' : 'Min Subtotal EGP'}
+                  </label>
                   <input
                     type="number"
-                    min={1}
-                    max={100}
-                    value={editing.percentageValue ?? 10}
+                    min={0}
+                    value={editing.minSubtotalEgp ?? 0}
                     onChange={(e) =>
-                      setEditing({ ...editing, percentageValue: Number(e.target.value) })
+                      setEditing({ ...editing, minSubtotalEgp: Number(e.target.value) })
                     }
                     className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
                   />
                 </div>
-              ) : (
-                <>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Fixed EGP</label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={editing.valueEgp ?? 0}
-                      onChange={(e) =>
-                        setEditing({ ...editing, valueEgp: Number(e.target.value) })
-                      }
-                      className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Fixed USD</label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={editing.valueUsd ?? 0}
-                      onChange={(e) =>
-                        setEditing({ ...editing, valueUsd: Number(e.target.value) })
-                      }
-                      className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                    />
-                  </div>
-                </>
-              )}
-
-              <div>
-                <label className="block text-xs font-semibold mb-1">Scope</label>
-                <select
-                  value={editing.scope || 'storewide'}
-                  onChange={(e) =>
-                    setEditing({
-                      ...editing,
-                      scope: e.target.value as 'storewide' | 'category' | 'product',
-                    })
-                  }
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                >
-                  <option value="storewide">Storewide</option>
-                  <option value="category">Specific Categories</option>
-                  <option value="product">Specific Products</option>
-                </select>
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'الحد الأقصى للاستخدام (اختياري)' : 'Usage Limit (Optional)'}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editing.usageLimit ?? ''}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        usageLimit: e.target.value ? Number(e.target.value) : undefined,
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'نص شريط العروض (عربي)' : 'Ticker Banner (AR)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={editing.bannerTextAr || ''}
+                    onChange={(e) => setEditing({ ...editing, bannerTextAr: e.target.value })}
+                    className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label className="block text-xs font-semibold text-[#241A12] mb-1">
+                    {lang === 'ar' ? 'نص شريط العروض (إنجليزي)' : 'Ticker Banner (EN)'}
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={editing.bannerTextEn || ''}
+                    onChange={(e) => setEditing({ ...editing, bannerTextEn: e.target.value })}
+                    className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
               </div>
             </div>
 
-            {editing.scope === 'category' && (
-              <div>
-                <label className="block text-xs font-semibold mb-1">Target Categories</label>
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((cat) => {
-                    const checked = editing.targetCategoryIds?.includes(cat._id);
-                    return (
-                      <label key={cat._id} className="inline-flex items-center gap-1.5 text-xs bg-white px-2.5 py-1 rounded-lg border border-[#241A12]/15">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(checked)}
-                          onChange={(e) => {
-                            const current = editing.targetCategoryIds || [];
-                            setEditing({
-                              ...editing,
-                              targetCategoryIds: e.target.checked
-                                ? [...current, cat._id]
-                                : current.filter((id) => id !== cat._id),
-                            });
-                          }}
-                        />
-                        <span>{lang === 'ar' ? cat.nameAr : cat.nameEn}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {editing.scope === 'product' && (
-              <div>
-                <label className="block text-xs font-semibold mb-1">Target Products</label>
-                <div className="max-h-36 overflow-y-auto flex flex-wrap gap-2 border border-[#241A12]/10 rounded-xl p-2 bg-white">
-                  {products.map((prod) => {
-                    const checked = editing.targetProductIds?.includes(prod._id);
-                    return (
-                      <label key={prod._id} className="inline-flex items-center gap-1.5 text-xs">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(checked)}
-                          onChange={(e) => {
-                            const current = editing.targetProductIds || [];
-                            setEditing({
-                              ...editing,
-                              targetProductIds: e.target.checked
-                                ? [...current, prod._id]
-                                : current.filter((id) => id !== prod._id),
-                            });
-                          }}
-                        />
-                        <span>{lang === 'ar' ? prod.nameAr : prod.nameEn}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold mb-1">Min Subtotal EGP</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={editing.minSubtotalEgp ?? 0}
-                  onChange={(e) =>
-                    setEditing({ ...editing, minSubtotalEgp: Number(e.target.value) })
-                  }
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Usage Limit (Optional)</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={editing.usageLimit ?? ''}
-                  onChange={(e) =>
-                    setEditing({
-                      ...editing,
-                      usageLimit: e.target.value ? Number(e.target.value) : undefined,
-                    })
-                  }
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Ticker Banner (AR)</label>
-                <input
-                  type="text"
-                  value={editing.bannerTextAr || ''}
-                  onChange={(e) => setEditing({ ...editing, bannerTextAr: e.target.value })}
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Ticker Banner (EN)</label>
-                <input
-                  type="text"
-                  value={editing.bannerTextEn || ''}
-                  onChange={(e) => setEditing({ ...editing, bannerTextEn: e.target.value })}
-                  className="w-full rounded-xl border border-[#241A12]/15 bg-white px-3 py-2 text-xs"
-                />
-              </div>
+            <div className="shrink-0 border-t border-[#241A12]/10 bg-[#FCF9F2] px-5 py-3.5 sm:px-6">
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-[#241A12] py-3 text-xs font-semibold text-[#FCF9F2] hover:bg-[#9E650D] transition-colors cursor-pointer"
+              >
+                {lang === 'ar' ? 'حفظ الخصم' : 'Save Discount'}
+              </button>
             </div>
-
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-[#241A12] py-3 text-xs font-semibold text-[#FCF9F2] hover:bg-[#9E650D] cursor-pointer"
-            >
-              {lang === 'ar' ? 'حفظ الخصم' : 'Save Discount'}
-            </button>
           </form>
         </div>
       )}

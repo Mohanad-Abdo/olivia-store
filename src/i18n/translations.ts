@@ -130,7 +130,6 @@ export const translations = {
       expressBadge: 'توصيل سريع',
       steps: {
         received: 'تم استلام الطلب',
-        approved: 'تم التأكيد',
         preparing: 'جاري التجهيز والتعبئة',
         ready: 'جاهز / خرج للتوصيل',
         delivered: 'تم التسليم',
@@ -290,7 +289,6 @@ export const translations = {
       expressBadge: 'Express',
       steps: {
         received: 'Order Received',
-        approved: 'Approved',
         preparing: 'Packing & Preparing',
         ready: 'Ready / Out for Delivery',
         delivered: 'Delivered',

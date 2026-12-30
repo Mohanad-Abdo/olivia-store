@@ -224,6 +224,8 @@ export const AdminDashboardPage: React.FC = () => {
   const selectTab = (tab: AdminTab) => {
     setActiveTab(tab);
     setMobileSidebarOpen(false);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
   };
 
   const sidebarContent = (
