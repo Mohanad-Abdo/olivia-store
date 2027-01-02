@@ -10,6 +10,7 @@
     "start": "npm run start --prefix server",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "npm test --prefix server",
     "seed": "npm run seed --prefix server",
     "db:local": "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path .mongo-data | Out-Null; & 'C:\\Program Files\\MongoDB\\Server\\8.2\\bin\\mongod.exe' --dbpath d:\\Olivia-Store\\.mongo-data --port 27017 --bind_ip 127.0.0.1\""
   },

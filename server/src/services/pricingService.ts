@@ -122,7 +122,7 @@ export interface PricedCartItem {
   lineTotal: number;
 }
 
-function isDiscountCurrentlyValid(discount: IDiscount, now: Date): boolean {
+export function isDiscountCurrentlyValid(discount: IDiscount, now: Date): boolean {
   if (!discount.isActive) return false;
   if (discount.startsAt && discount.startsAt > now) return false;
   if (discount.endsAt && discount.endsAt < now) return false;
@@ -130,7 +130,7 @@ function isDiscountCurrentlyValid(discount: IDiscount, now: Date): boolean {
   return true;
 }
 
-function computeEligibleSubtotal(discount: IDiscount, items: PricedCartItem[]): number {
+export function computeEligibleSubtotal(discount: IDiscount, items: PricedCartItem[]): number {
   if (discount.scope === 'storewide') {
     return items.reduce((sum, item) => sum + item.lineTotal, 0);
   }
@@ -149,7 +149,11 @@ function computeEligibleSubtotal(discount: IDiscount, items: PricedCartItem[]): 
   return 0;
 }
 
-function computeDiscountAmount(discount: IDiscount, eligibleSubtotal: number, currency: 'EGP' | 'USD'): number {
+export function computeDiscountAmount(
+  discount: IDiscount,
+  eligibleSubtotal: number,
+  currency: 'EGP' | 'USD'
+): number {
   if (eligibleSubtotal <= 0) return 0;
   if (discount.type === 'percentage') {
     const pct = Math.min(100, Math.max(0, discount.percentageValue || 0));
